@@ -10,13 +10,13 @@ Subclass of ttk.Frame and uses grid manager.
 UI source file: packframe.ui
 """
 # <MODULE_IMPORTS>
-from enum import StrEnum, auto
 from pygubu.utils.widget import WidgetConfigureMixin
 from pygubu.widgets.gridframe import _FlexGrid, Alignment, Sizing, Direction
 
-# </MODULE_IMPORTS>
 import tkinter as tk
 import tkinter.ttk as ttk
+
+# </MODULE_IMPORTS>
 
 
 # <CLASS_DEFINITION>

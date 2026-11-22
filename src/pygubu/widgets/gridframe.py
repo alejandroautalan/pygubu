@@ -8,12 +8,21 @@ A container that arranges its child widgets in a grid.
 UI source file: gridframe.ui
 """
 # <MODULE_IMPORTS>
-from enum import StrEnum, auto
-from pygubu.utils.widget import WidgetConfigureMixin
-
-# </MODULE_IMPORTS>
+import sys
 import tkinter as tk
 import tkinter.ttk as ttk
+
+from enum import Enum, auto
+from pygubu.utils.widget import WidgetConfigureMixin
+
+if sys.version_info >= (3, 11):
+    from enum import StrEnum
+else:
+
+    class StrEnum(str, Enum): ...
+
+
+# </MODULE_IMPORTS>
 
 
 # <CLASS_DEFINITION>
