@@ -7,7 +7,7 @@ name = "pygubu"
 version="0.43"
 description = "A simple GUI builder for the python tkinter module"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 keywords = ["gui", "tkinter", "designer"]
 authors = [
@@ -16,21 +16,19 @@ authors = [
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Operating System :: OS Independent",
   "Intended Audience :: Developers",
   "Topic :: Software Development :: Libraries :: Python Modules",
   "Topic :: Utilities",
   "Topic :: Software Development :: User Interfaces",
 ]
-dependencies = [
-    "importlib_metadata >= 3.6;python_version<'3.10'",
-]
+dependencies = []
 
 [project.urls]
 Documentation = "https://github.com/alejandroautalan/pygubu#readme"
@@ -58,24 +56,3 @@ all = [
 
 [project.entry-points."pyinstaller40"]
 hook-dirs = "pygubu.__pyinstaller:get_hook_dirs"
-
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.black]
-line-length = 80
-target-version = ["py39", "py310", "py311", "py312", "py313"]
-include = '\\.pyi?$'
-exclude = '''
-/(
-    \.git
-  | \.hg
-  | \.mypy_cache
-  | \.tox
-  | \.venv
-  | _build
-  | buck-out
-  | build
-  | dist
-)/
-'''
