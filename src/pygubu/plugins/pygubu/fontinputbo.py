@@ -1,14 +1,11 @@
 #!/usr/bin/python3
-import tkinter as tk
-import tkinter.ttk as ttk
 from pygubu.api.v1 import (
     BuilderObject,
     register_widget,
 )
-
 from pygubu.widgets.fontinput import FontInput
-from ._config import nspygubu, _section_widgets, GINPUT
 
+from ._config import GINPUT, _section_widgets, nspygubu
 
 #
 # Builder definition section

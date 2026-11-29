@@ -1,8 +1,7 @@
 import unittest
 
-import support
-
 import pygubu
+import support
 
 
 class TestBuilder01(unittest.TestCase):

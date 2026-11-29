@@ -1,20 +1,13 @@
-import tkinter as tk
 import pygubu.plugins.tk.tkstdwidgets as tkw
-import pygubu.plugins.ttk.ttkstdwidgets as ttkw
-import pygubu.forms.tkwidget as tkwidget
-
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-    register_custom_property,
-)
-from pygubu.i18n import _
-from pygubu.plugins.pygubu.tkscrollbarhelper_bo import TKSBHelperBO
+from pygubu.api.v1 import register_widget
+from pygubu.forms import tkwidget
 from pygubu.plugins.pygubu._config import (
-    nspygubu,
-    _section_forms,
     GINPUT,
+    _section_forms,
+    nspygubu,
 )
+from pygubu.plugins.pygubu.tkscrollbarhelper_bo import TKSBHelperBO
+
 from .base import WidgetBOMixin
 
 

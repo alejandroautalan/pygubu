@@ -1,9 +1,8 @@
 import datetime
 import unittest
 
-import support
-
 import pygubu
+import support
 from pygubu.widgets.calendarframe import CalendarFrame
 
 

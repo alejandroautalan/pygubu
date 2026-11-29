@@ -1,7 +1,5 @@
-#!/usr/bin/python3
-# Note: Template in development.
 import tkinter as tk
-import tkinter.ttk as ttk
+from tkinter import ttk
 
 
 class SlotIndicator(tk.Frame):

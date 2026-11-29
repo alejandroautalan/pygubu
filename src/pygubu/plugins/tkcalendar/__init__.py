@@ -1,11 +1,10 @@
 import importlib
-from typing import List
-from pygubu.i18n import _
+
 from pygubu.api.v1 import BuilderLoaderPlugin
+from pygubu.i18n import _
 
-
-_designer_tab_label = _("tkcalendar")
-_plugin_uid = "tkcalendar"
+_designer_tab_label = _("tkcalendar")  # pylint: disable=invalid-name
+_plugin_uid = "tkcalendar"  # pylint: disable=invalid-name
 
 
 class TkcalendarLoader(BuilderLoaderPlugin):
@@ -42,6 +41,7 @@ class TkcalendarLoader(BuilderLoaderPlugin):
 
     def get_designer_plugin(self):
         """Load class that implements IDesignerPlugin"""
+        # pylint: disable=import-outside-toplevel
         from .designer.designerplugin import TkcalendarPlugin
 
         return TkcalendarPlugin()

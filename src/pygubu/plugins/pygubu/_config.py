@@ -1,11 +1,11 @@
-from pygubu.utils.namespace import walkns, SN
 from pygubu.i18n import _
-from pygubu.plugins import (
-    GROOT,
+from pygubu.plugins import (  # pylint: disable=unused-import  # noqa: 401
     GCONTAINER,
     GDISPLAY,
     GINPUT,
+    GROOT,
 )
+from pygubu.utils.namespace import SN, walkns
 
 _section_label_containers = _("Pygubu Containers")
 _section_label_widgets = _("Pygubu Control & Display")
@@ -20,7 +20,7 @@ _section_helpers_tk = ("tk", _section_label_helpers)
 _section_helpers_ttk = ("ttk", _section_label_helpers)
 _section_forms = ("ttk", _section_label_forms)
 
-namespace = "pygubu"
+namespace = "pygubu"  # pylint: disable=invalid-name
 
 ns_pygubu = SN(
     _name=namespace,

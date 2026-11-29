@@ -1,13 +1,10 @@
-import tkinter as tk
-import tkinter.ttk as ttk
-from typing import Optional
 from collections.abc import Callable
+from tkinter import ttk
+
+_FilterFunc = Callable[[ttk.Treeview, str, str], bool]
 
 
-_filter_func = Callable[[ttk.Treeview, str, str], bool]
-
-
-class BasicFilter:
+class BasicFilter:  # pylint:disable=too-few-public-methods
     def __call__(self, tree, itemid, filter_value: str) -> bool:
         # Default filter match function.
         txt = tree.item(itemid, "text").lower()
@@ -16,7 +13,7 @@ class BasicFilter:
 
 
 class FilterableTreeviewMixin:
-    def __init__(self, *args, filter_func: _filter_func | None = None, **kw):
+    def __init__(self, *args, filter_func: _FilterFunc | None = None, **kw):
         super().__init__(*args, **kw)
         self.filter_active = False
         self.filter_value = ""
@@ -55,7 +52,7 @@ class FilterableTreeviewMixin:
                 self._detached.extend(detached)
             if match_:
                 self.item(item, open=True)
-        for i, p, idx in self._detached:
+        for i, _p, _idx in self._detached:
             self.detach(i)
         self.filter_active = True
 

@@ -1,8 +1,7 @@
 import unittest
 
-import support
-
 import pygubu
+import support
 
 
 class TestUIDefinition_1_4(unittest.TestCase):

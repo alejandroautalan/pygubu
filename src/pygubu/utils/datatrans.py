@@ -1,16 +1,16 @@
 import json
 
 
-class DataTransformer:
+class DataTransformer:  # pylint:disable=too-few-public-methods
     def __init__(self, default_value=None, on_error_default=None):
         self.default_value = default_value
         self.on_error_default = on_error_default
 
-    def transform(self, value: str, default=None):
+    def transform(self, value: str, default=None):  # pylint:disable=unused-argument
         return value
 
 
-class ListDTO(DataTransformer):
+class ListDTO(DataTransformer):  # pylint:disable=too-few-public-methods
     def __init__(self, default_value=None, on_error_default=None):
         super().__init__(
             default_value,

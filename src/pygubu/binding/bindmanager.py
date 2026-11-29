@@ -1,10 +1,9 @@
+# pylint: disable=too-few-public-methods
 import logging
 import platform
 import tkinter as tk
 
-from typing import List
 from pygubu.utils.widget import iter_to_toplevel
-
 
 logger = logging.getLogger(__name__)
 
@@ -134,9 +133,7 @@ class AppBindManagerBase:
         if not isinstance(widget_below, tk.Widget):
             try:
                 master = cls.master_for_path(widget_below)
-                widget_below = master.winfo_containing(
-                    event.x_root, event.y_root
-                )
+                widget_below = master.winfo_containing(event.x_root, event.y_root)
             except (AttributeError, KeyError):
                 widget_below = None
         # scroll_performed = False
@@ -183,12 +180,8 @@ class AppBindManagerBase:
                         add="+",
                     )
                 else:
-                    top.bind_class(
-                        cls.CLASS_NAME, "<4>", cls.on_mousewheel, add="+"
-                    )
-                    top.bind_class(
-                        cls.CLASS_NAME, "<5>", cls.on_mousewheel, add="+"
-                    )
+                    top.bind_class(cls.CLASS_NAME, "<4>", cls.on_mousewheel, add="+")
+                    top.bind_class(cls.CLASS_NAME, "<5>", cls.on_mousewheel, add="+")
             else:
                 # Windows and MacOS
                 top.bind_class(

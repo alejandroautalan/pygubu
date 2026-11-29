@@ -2,9 +2,8 @@ import os
 import tkinter as tk
 import unittest
 
-import support
-
 import pygubu
+import support
 
 
 class TestMenu(unittest.TestCase):

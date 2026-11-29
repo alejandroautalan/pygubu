@@ -14,8 +14,8 @@ class ColorUtil:
         fg = tuple(c // 256 for c in self.tk_master.winfo_rgb(foreground))
         bg = tuple(c // 256 for c in self.tk_master.winfo_rgb(background))
         rgb_float = [alpha * c1 + (1 - alpha) * c2 for (c1, c2) in zip(fg, bg)]
-        rgb_int = [int(x) for x in rgb_float]
-        return "#{:02x}{:02x}{:02x}".format(*rgb_int)
+        r, g, b = [int(x) for x in rgb_float]
+        return f"#{r:02x}{g:02x}{b:02x}"
 
     def hex_to_rgb(self, color: str):
         return tuple(c // 256 for c in self.tk_master.winfo_rgb(color))
@@ -70,8 +70,8 @@ class ColorUtil:
             v *= 1 + vd
 
         rgb_float = colorsys.hsv_to_rgb(h, s, v)
-        rgb_int = [int(x * 256) for x in rgb_float]
-        return "#{:02x}{:02x}{:02x}".format(*rgb_int)
+        r, g, b = [int(x * 256) for x in rgb_float]
+        return f"#{r:02x}{g:02x}{b:02x}"
 
     def rgb_to_hsv(self, r, g, b):
         """Convert an rgb to hsv color value.

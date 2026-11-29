@@ -1,14 +1,11 @@
 import tkinter as tk
-import tkinter.ttk as ttk
-from collections import defaultdict
+from tkinter import ttk
 
-from pygubu.widgets.dockfw.slotframe import SlotFrame
 from pygubu.widgets.dockfw.framework import (
-    DockingFramework,
-    IDockWidget,
-    IDockFrame,
     IDockPane,
+    IDockWidget,
 )
+from pygubu.widgets.dockfw.slotframe import SlotFrame
 
 
 class DockWidgetBase(SlotFrame):
@@ -28,9 +25,7 @@ class DockWidgetBase(SlotFrame):
             if self in self.parent_pane.dw_children:
                 self.parent_pane.dw_children.remove(self)
             # the panedwindow of parent could be deleted
-            exists = self.tk.call(
-                "winfo", "exists", str(self.parent_pane.panedw)
-            )
+            exists = self.tk.call("winfo", "exists", str(self.parent_pane.panedw))
             if exists:
                 if self in self.parent_pane.panedw.panes():
                     self.parent_pane.panedw.remove(self)
@@ -75,13 +70,13 @@ class DockPane(DockWidgetBase, IDockPane):
 
     def add_pane(self, pane: "DockPane", **pane_kw):
         pane.dw_options.update(pane_kw)
+        # pylint:disable=protected-access
         self.maindock._add_pane_to_pane(self, pane, **pane_kw)
 
     def add_widget(self, widget: "DockWidget", grouped=False, weight=1):
         widget.dw_options["weight"] = weight
-        self.maindock._add_widget_to_pane(
-            self, widget, grouped=grouped, weight=weight
-        )
+        # pylint:disable=protected-access
+        self.maindock._add_widget_to_pane(self, widget, grouped=grouped, weight=weight)
 
     def add_dwchild(self, dw: DockWidgetBase):
         """Add DockPane or DockWidget as child."""

@@ -1,10 +1,12 @@
+# pylint: disable=import-error,invalid-name
 import awesometkinter as atk
+
 from pygubu.api.v1 import (
     BuilderObject,
     register_widget,
 )
 
-from ..awesometkinter import _plugin_uid, _designer_tabs
+from ..awesometkinter import _designer_tabs, _plugin_uid
 
 
 class RadialProgressbarBO(BuilderObject):

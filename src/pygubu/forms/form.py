@@ -1,5 +1,5 @@
-from typing import Optional
 from collections import OrderedDict
+
 from .transformer import NoopTransfomer, TransformationError
 from .validation.base import ExecutionContext
 from .validation.constraint.form import Form as FormConstraint
@@ -31,9 +31,7 @@ class FormField:
     @data.setter
     def data(self, value):
         self.widget.wset_value(
-            self.view_transformer.transform(
-                self.model_transformer.transform(value)
-            )
+            self.view_transformer.transform(self.model_transformer.transform(value))
         )
 
     @property
@@ -114,18 +112,16 @@ class Form:
             self.do_submit()
             self.do_validation()
         else:
-            raise FormError(
-                "Form initialization error. Call form.edit() before submit"
-            )
+            raise FormError("Form initialization error. Call form.edit() before submit")
 
     def submit_init(self):
         self.cleaned_data = {}
         self._errors = {}
         self.transformation_error = None
-        for name, field in self.fields.items():
+        for field in self.fields.values():
             field.widget.wmark_invalid(False)
-        for name in self.info_display:
-            self.info_display[name].clear()
+        for info_display in self.info_display.values():
+            info_display.clear()
 
     def do_submit(self):
         for name, field in self.fields.items():

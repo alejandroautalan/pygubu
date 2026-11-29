@@ -1,7 +1,8 @@
+# pylint: disable=invalid-name
 import importlib
-from typing import List
-from pygubu.i18n import _
+
 from pygubu.api.v1 import BuilderLoaderPlugin
+from pygubu.i18n import _
 
 _designer_tab_label = _("AwesomeTkinter")
 _plugin_uid = "awesometkinter"
@@ -28,9 +29,7 @@ class AwesometkinterLoader(BuilderLoaderPlugin):
             f"{_plugin_uid}.RadialProgressbar3d",
             f"{_plugin_uid}.Segmentbar",
         ),
-        "pygubu.plugins.awesometkinter.scrollbar": (
-            f"{_plugin_uid}.SimpleScrollbar",
-        ),
+        "pygubu.plugins.awesometkinter.scrollbar": (f"{_plugin_uid}.SimpleScrollbar",),
         "pygubu.plugins.awesometkinter.text": (f"{_plugin_uid}.ScrolledText",),
     }
 
@@ -64,6 +63,7 @@ class AwesometkinterLoader(BuilderLoaderPlugin):
         """Load class that implements IDesignerPlugin"""
 
         # Just load the module for properties definitions.
+        # pylint: disable=import-outside-toplevel
         from .designer.designerplugin import AwesometkinterPlugin
 
-        return None
+        return AwesometkinterPlugin()

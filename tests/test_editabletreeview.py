@@ -1,8 +1,7 @@
 import unittest
 
-import support
-
 import pygubu
+import support
 from pygubu.widgets.editabletreeview import EditableTreeview
 
 

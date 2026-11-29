@@ -1,22 +1,18 @@
 import logging
-import sys
 import tkinter as tk
-from pathlib import Path
-from collections import namedtuple
 from dataclasses import dataclass
 from enum import Enum
+from importlib import resources
+from pathlib import Path
 from typing import Any
-from .exceptions import ImageFormatNotSupportedError, ImageNotFoundError
+
 from .config import (
-    TK_IMAGE_FORMATS,
-    TK_BITMAP_FORMATS,
     BITMAP_TEMPLATE,
+    TK_BITMAP_FORMATS,
+    TK_IMAGE_FORMATS,
     TK_PHOTO_FORMATS,
 )
-
-
-import importlib.resources as resources
-
+from .exceptions import ImageFormatNotSupportedError, ImageNotFoundError
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +38,7 @@ class PitType(Enum):
 
 @dataclass
 class StockItem:
+    # pylint:disable=unused-argument
     def create_image(self, *, tk_master=None, custom_loader=None): ...
 
 
@@ -63,14 +60,15 @@ class ImgFromPath(StockItem):
 
     def _create_with_pillow(self, fpath, tk_master):
         try:
+            # pylint:disable=import-outside-toplevel
             from PIL import Image, ImageTk
 
             aux = Image.open(fpath)
             img = ImageTk.PhotoImage(aux, master=tk_master)
             return img
-        except ModuleNotFoundError:
+        except ModuleNotFoundError as exc:
             msg = f"Error loading {self.fpath}, image format not supported."
-            raise ImageFormatNotSupportedError(msg)
+            raise ImageFormatNotSupportedError(msg) from exc
 
 
 @dataclass
@@ -96,9 +94,7 @@ class ImgFromData(StockItem):
     format: str = None
 
     def create_image(self, *, tk_master=None, custom_loader=None):
-        return tk.PhotoImage(
-            format=self.format, data=self.data, master=tk_master
-        )
+        return tk.PhotoImage(format=self.format, data=self.data, master=tk_master)
 
 
 class StockRegistry:
@@ -124,6 +120,7 @@ class StockRegistry:
         self._register_stock_item(image_id, ImgFromPackage(fpath))
         logger.info("%s registered as %s", fpath, image_id)
 
+    # pylint:disable=redefined-builtin
     def register_from_data(self, image_id, format, data):
         """Register a image data using image_id"""
 

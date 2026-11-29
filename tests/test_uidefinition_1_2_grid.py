@@ -1,9 +1,8 @@
 import unittest
 from tkinter import ttk
 
-import support
-
 import pygubu
+import support
 
 
 class TestUIDefinition_1_2(unittest.TestCase):

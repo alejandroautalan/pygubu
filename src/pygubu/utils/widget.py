@@ -1,4 +1,5 @@
-""" Widget utility functions."""
+"""Widget utility functions."""
+
 import tkinter as tk
 
 
@@ -15,7 +16,7 @@ def crop_widget(widget, *, recursive=False):
     # Don't take focus
     try:
         widget.configure(takefocus=False)
-    except Exception:
+    except Exception:  # pylint:disable=broad-exception-caught
         pass
 
     if recursive:
@@ -27,7 +28,7 @@ def iter_parents(widget: tk.Widget):
     top = str(widget.winfo_toplevel())
     parent = widget.winfo_parent()
     if not parent or parent == "." or isinstance(widget, tk.Menu):
-        return None
+        return
     while top != parent:
         pw = widget.nametowidget(parent)
         yield pw
@@ -40,7 +41,7 @@ def iter_to_toplevel(widget: tk.Widget):
     yield from iter_parents(widget)
 
 
-class HideableMixin:
+class HideableMixin:  # pylint:disable=too-few-public-methods
     """Allows to hide a tk.Widget."""
 
     def __init__(self, *args, **kw):
@@ -79,7 +80,7 @@ class HideableMixin:
             elif m == "place":
                 self._layout_info = info = self.place_info()
                 info.pop("in", None)
-                # FIXME: ttkbootstrap issue with localization ??
+                # NOTE: ttkbootstrap issue with localization ??
                 for key in ("relx", "rely", "relwidth", "relheight"):
                     info[key] = str(info[key]).replace(",", ".")
             self._is_hidden = False
@@ -159,8 +160,7 @@ class WidgetConfigureMixin:
     def configure(self, cnf=None, **kwargs):
         if cnf is not None:
             return self._configure_get(cnf)
-        else:
-            return self._configure_set(**kwargs)
+        return self._configure_set(**kwargs)
 
     def __getitem__(self, key: str):
         return self._widget_cget(key)

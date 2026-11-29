@@ -1,10 +1,12 @@
-import sys
-import os
 import json
+import os
+import sys
 import tkinter as tk
-import TKinterModernThemes as tkmt
-from pygubu.plugins.tkmt.widgets import ThemedTKinterFrameBO
+
+import TKinterModernThemes as tkmt  # pylint:disable=import-error
+
 from pygubu.api.v1 import register_builder
+from pygubu.plugins.tkmt.widgets import ThemedTKinterFrameBO
 
 
 class ThemedTKinterFrameTLPreview(tkmt.ThemedTKinterFrame):
@@ -18,7 +20,7 @@ class ThemedTKinterFrameTLPreview(tkmt.ThemedTKinterFrame):
     ):
 
         self.root: tk.Tk = tk.Tk()
-        self.root.protocol("WM_DELETE_WINDOW", self.handleExit)
+        self.root.protocol("WM_DELETE_WINDOW", self.handle_exit)
         self.root.title(title)
 
         # region Set Theme
@@ -30,7 +32,7 @@ class ThemedTKinterFrameTLPreview(tkmt.ThemedTKinterFrame):
 
         if useconfigfile:
             try:
-                with open("themeconfig.json") as f:
+                with open("themeconfig.json", encoding="utf-8") as f:
                     themeconfig = json.load(f)
                     if "theme" in themeconfig:
                         theme = themeconfig["theme"]
@@ -65,7 +67,7 @@ class ThemedTKinterFrameTLPreview(tkmt.ThemedTKinterFrame):
 
         super(tkmt.ThemedTKinterFrame, self).__init__(self.root, "Master Frame")
 
-    def handleExit(self):
+    def handle_exit(self):
         self.root.withdraw()
 
     def destroy(self):

@@ -1,3 +1,5 @@
+# pylint: disable=invalid-name
+
 hiddenimports = [
     "pygubu.plugins.pygubu.accordionframe_bo",
     "pygubu.plugins.pygubu.calendarframe_bo",
@@ -8,14 +10,18 @@ hiddenimports = [
     "pygubu.plugins.pygubu.editabletreeview_bo",
     "pygubu.plugins.pygubu.filterabletreeview_bo",
     "pygubu.plugins.pygubu.flodgauge_bo",
+    "pygubu.plugins.pygubu.fontinputbo",
     "pygubu.plugins.pygubu.forms",
     "pygubu.plugins.pygubu.forms.pygubuwidget_bo",
     "pygubu.plugins.pygubu.forms.tkwidget_bo",
     "pygubu.plugins.pygubu.forms.ttkwidget_bo",
+    "pygubu.plugins.pygubu.gridframebo",
     "pygubu.plugins.pygubu.hideableframe_bo",
+    "pygubu.plugins.pygubu.packframebo",
     "pygubu.plugins.pygubu.pathchooserinput_bo",
     "pygubu.plugins.pygubu.scrollbarhelper_bo",
     "pygubu.plugins.pygubu.scrolledframe_bo",
+    "pygubu.plugins.pygubu.simpletooltip_bo",
     "pygubu.plugins.pygubu.tkscrollbarhelper_bo",
     "pygubu.plugins.pygubu.tkscrolledframe_bo",
     "pygubu.plugins.tk.scrolledtext_bo",

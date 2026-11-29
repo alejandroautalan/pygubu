@@ -1,6 +1,3 @@
-from abc import ABC, abstractmethod
-
-
 """
 Model transformers:
 
@@ -25,15 +22,15 @@ View transformers:
     View data    |
 """
 
+from abc import ABC, abstractmethod
+
 
 class DataTransformer(ABC):
     @abstractmethod
-    def transform(self, value):
-        ...
+    def transform(self, value): ...
 
     @abstractmethod
-    def reversetransform(self, value):
-        ...
+    def reversetransform(self, value): ...
 
 
 class NoopTransfomer(DataTransformer):
@@ -44,5 +41,4 @@ class NoopTransfomer(DataTransformer):
         return value
 
 
-class TransformationError(Exception):
-    ...
+class TransformationError(Exception): ...

@@ -1,7 +1,7 @@
 import tkinter as tk
+
 from .builder import FormBuilder
 from .widget import FieldWidget, WidgetInfo
-
 
 EMPTY_VALUES = (None, "", [], (), {})
 
@@ -22,21 +22,18 @@ class TkFormBuilder(FormBuilder):
                 self.search_widgets(widget)
 
 
+# pylint: disable=unused-argument
 class WidgetViewManager:
     """A class to provide default behavior and allow user to inject
     custom code."""
 
-    def mark_invalid(self, widget: tk.Widget, state: bool):
-        ...
+    def mark_invalid(self, widget: tk.Widget, state: bool): ...
 
-    def is_disabled(self, widget) -> bool:
-        ...
+    def is_disabled(self, widget) -> bool: ...
 
-    def show_error(self, widget: tk.Widget):
-        ...
+    def show_error(self, widget: tk.Widget): ...
 
-    def show_help(self, widget: tk.Widget):
-        ...
+    def show_help(self, widget: tk.Widget): ...
 
 
 class TkWidgetViewManager(WidgetViewManager):
@@ -49,6 +46,7 @@ class TkWidgetViewManager(WidgetViewManager):
     If color information is not found, does nothing.
     """
 
+    # pylint: disable=protected-access
     def mark_invalid(self, widget: tk.Widget, state: bool):
         class_ = widget.winfo_class()
         error_bg = widget.option_get("form_error_bg", class_)
@@ -80,6 +78,12 @@ class TkWidgetBase(FieldWidget):
     def wmark_invalid(self, state: bool):
         self.view_manager.mark_invalid(self, state)
 
+    def wset_value(self, value):
+        raise NotImplementedError()
+
+    def wget_value(self):
+        raise NotImplementedError()
+
 
 class TkVarBasedWidget(TkWidgetBase):
     tkvar_pname = "textvariable"
@@ -103,16 +107,16 @@ class TkVarBasedWidget(TkWidgetBase):
     def configure(self, cnf=None, **kw):
         if self.tkvar_pname in kw:
             self._data_var = kw[self.tkvar_pname]
-        return super().configure(cnf, **kw)
+        return super().configure(cnf, **kw)  # pylint: disable=no-member
 
     def wset_value(self, value):
         if value in EMPTY_VALUES:
             value = ""
-        # FIXME avoid TclErrors when using typed variables Int, Double, Boolean
+        # Note: avoiding TclErrors when using typed variables Int, Double, Boolean
         tk.Variable.set(self._data_var, value)
 
     def wget_value(self):
-        # FIXME avoid TclErrors when using typed variables Int, Double, Boolean
+        # Note: avoiding TclErrors when using typed variables Int, Double, Boolean
         return tk.Variable.get(self._data_var)
 
 

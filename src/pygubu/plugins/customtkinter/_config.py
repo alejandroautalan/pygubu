@@ -1,5 +1,5 @@
-from pygubu.utils.namespace import walkns, SN
 from pygubu.i18n import _
+from pygubu.utils.namespace import SN, walkns
 
 _tab_label = _("CustomTkinter")
 _designer_tabs = ("ttk", _tab_label)
@@ -10,7 +10,7 @@ GCONTAINER: int = 200
 GDISPLAY: int = 300
 GINPUT: int = 400
 
-namespace = "customtkinter"
+namespace = "customtkinter"  # pylint:disable=invalid-name
 
 # Namespace configuration
 ns_ctk = SN(

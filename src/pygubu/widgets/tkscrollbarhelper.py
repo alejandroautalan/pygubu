@@ -1,10 +1,7 @@
 import logging
 import tkinter as tk
 
-from pygubu.binding import (
-    ApplicationLevelBindManager as BindManager,
-    remove_binding,
-)
+from pygubu.binding import ApplicationLevelBindManager as BindManager
 
 logger = logging.getLogger(__name__)
 
@@ -34,21 +31,24 @@ class ScrollbarHelperBase:
         self.vsb = None
         self.hsb = None
         self.cwidget = None
-        self.container = c = self._framecls(self)
+        self.container = c = self._framecls(self)  # pylint:disable=not-callable
         c.grid(row=0, column=0, sticky="nsew")
         self._bindingids = []
         self._create_scrollbars()
 
     def _create_scrollbars(self):
         if self.scrolltype in (self.BOTH, self.VERTICAL):
+            # pylint:disable=not-callable
             self.vsb = self._sbarcls(self, orient="vertical")
             # layout
             self.vsb.grid(column=1, row=0, sticky=tk.NS)
 
         if self.scrolltype in (self.BOTH, self.HORIZONTAL):
+            # pylint:disable=not-callable
             self.hsb = self._sbarcls(self, orient="horizontal")
             self.hsb.grid(column=0, row=1, sticky=tk.EW)
 
+        # pylint:disable=no-member
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
@@ -82,6 +82,7 @@ class ScrollbarHelperBase:
         self._configure_mousewheel()
 
     def configure(self, cnf=None, **kw):
+        # pylint:disable=no-member
         if cnf:
             return super().configure(cnf, **kw)
         key = "usemousewheel"
@@ -96,7 +97,7 @@ class ScrollbarHelperBase:
         option = "usemousewheel"
         if key == option:
             return self.usemousewheel
-        return super().cget(key)
+        return super().cget(key)  # pylint:disable=no-member
 
     __getitem__ = cget
 
@@ -127,8 +128,8 @@ class ScrollbarHelperBase:
 
 
 class ScrollbarHelperFactory(type):
-    def __new__(cls, clsname, superclasses, attrs):
-        return type.__new__(cls, str(clsname), superclasses, attrs)
+    def __new__(mcs, clsname, superclasses, attrs):
+        return type.__new__(mcs, str(clsname), superclasses, attrs)
 
 
 TkScrollbarHelper = ScrollbarHelperFactory(

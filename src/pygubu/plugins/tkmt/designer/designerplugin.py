@@ -1,17 +1,18 @@
-import tkinter as tk
+# pylint:disable=unused-import
+import pygubu.plugins.tkmt.designer.properties  # noqa: F401
 from pygubu.api.v1 import IDesignerPlugin
-from pygubu.utils.widget import crop_widget
+from pygubu.plugins.tkmt.designer import preview
+from pygubu.stockimage import StockImage, StockImageCache
 
-from pygubu.stockimage import StockRegistry, StockImageCache, StockImage
-import pygubu.plugins.tkmt.designer.preview as preview
-import pygubu.plugins.tkmt.designer.properties
-from .toplevelpreview import ThemedTKinterFrameTLPreview
+from .toplevelpreview import ThemedTKinterFrameTLPreview  # noqa: F401
+
+# from pygubu.utils.widget import crop_widget
 
 
 class PygubuDesignerPlugin(IDesignerPlugin):
     def get_preview_builder(self, builder_uid: str):
         if builder_uid.startswith("tkmt."):
-            notused, class_name = builder_uid.split(".")
+            _notused, class_name = builder_uid.split(".")
             preview_name = f"{class_name}PreviewBO"
             if hasattr(preview, preview_name):
                 return getattr(preview, preview_name)

@@ -1,10 +1,12 @@
+# pylint: disable=import-error,invalid-name
 import tkinter as tk
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.tk.tkstdwidgets import TKText
+
 import awesometkinter as atk
 
-from ..awesometkinter import _plugin_uid, _designer_tabs
+from pygubu.api.v1 import register_widget
+from pygubu.plugins.tk.tkstdwidgets import TKText
+
+from ..awesometkinter import _designer_tabs, _plugin_uid
 
 
 class ScrolledTextBO(TKText):
@@ -21,9 +23,7 @@ class ScrolledTextBO(TKText):
         "vbar_width",
         "hbar_width",
     )
-    properties = (
-        TKText.OPTIONS_STANDARD + TKText.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TKText.OPTIONS_STANDARD + TKText.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = tuple(
         (set(TKText.ro_properties) | set(OPTIONS_CUSTOM) | {"wrap"}) - {"text"}
     )

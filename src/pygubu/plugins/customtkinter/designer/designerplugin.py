@@ -1,18 +1,19 @@
-import pygubu.plugins.customtkinter.designer.properties
-from pygubu.api.v1 import IPluginBase, IDesignerPlugin
+# pylint: disable=unused-import
+import pygubu.plugins.customtkinter.designer.properties  # noqa: F401
+from pygubu.api.v1 import IDesignerPlugin
+from pygubu.stockimage import StockImage, StockImageCache
 from pygubu.utils.widget import crop_widget
-from pygubu.stockimage import StockRegistry, StockImageCache, StockImage
-from .preview import (
-    CTkToplevelPreviewBO,
-    CTkPreviewBO,
-    CTkFramePreviewBO,
-    CTkTabviewForPreviewBO,
-    CTkSegmentedButtonForPreviewBO,
-)
+
 from .._config import namespace
+from .preview import (
+    CTkFramePreviewBO,
+    CTkPreviewBO,
+    CTkSegmentedButtonForPreviewBO,
+    CTkTabviewForPreviewBO,
+    CTkToplevelPreviewBO,
+)
 
-
-namespace_prefix = f"{namespace}."
+NAMESPACE_PREFIX = f"{namespace}."
 
 
 class CTkDesignerPlugin(IDesignerPlugin):
@@ -52,7 +53,7 @@ class CTkDesignerPlugin(IDesignerPlugin):
     def configure_for_preview(self, builder_uid: str, widget):
         """Make widget just display with minimal functionality."""
 
-        if not builder_uid.startswith(namespace_prefix):
+        if not builder_uid.startswith(NAMESPACE_PREFIX):
             return
 
         #
@@ -63,15 +64,16 @@ class CTkDesignerPlugin(IDesignerPlugin):
         #
         # Remove default bindings
         #
-        def _no_op(event=None):
+        def _no_op(_event=None):
             pass
 
         has_canvas = hasattr(widget, "_canvas")
+        # pylint: disable=protected-access
         widget_canvas = widget._canvas if has_canvas else None
 
         if builder_uid.endswith(".CTkScrollableFrame"):
             return
-        elif builder_uid.endswith(".CTKEntry"):
+        if builder_uid.endswith(".CTKEntry"):
             seqlist = ("<FocusOut>", "<FocusIn>")
             for seq in seqlist:
                 widget_canvas.bind(seq, _no_op)

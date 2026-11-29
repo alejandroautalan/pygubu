@@ -1,15 +1,13 @@
 #!/usr/bin/python3
 import sys
 import tkinter as tk
-import tkinter.ttk as ttk
-import tkinter.font
-import pygubu.widgets.fontinputui as baseui
-
 from contextlib import suppress
-from pygubu.utils.widget import WidgetConfigureMixin
-from pygubu.utils.font import tkfontstr_to_dict
-from pygubu.component.style_manager import IStyleDefinition
+from tkinter import font, ttk
 
+import pygubu.widgets.fontinputui as baseui
+from pygubu.component.style_manager import IStyleDefinition
+from pygubu.utils.font import tkfontstr_to_dict
+from pygubu.utils.widget import WidgetConfigureMixin
 
 PREDEFINED_FONTS = [
     "TkDefaultFont",
@@ -23,12 +21,12 @@ PREDEFINED_FONTS = [
     "TkTooltipFont",
 ]
 
-_sp = sys.platform
-if _sp in ("win32", "cygwin"):
+PLATFORM = sys.platform
+if PLATFORM in ("win32", "cygwin"):
     PREDEFINED_FONTS.extend(
         ("system", "ansi", "device", "systemfixed", "ansifixed", "oemfixed")
     )
-if _sp == "darwin":
+if PLATFORM == "darwin":
     PREDEFINED_FONTS.extend(
         (
             "system",
@@ -57,7 +55,7 @@ if _sp == "darwin":
     )
 
 
-class Icon:
+class Icon:  # pylint:disable=too-few-public-methods
     WEIGHT: str = "weight"
     SLANT: str = "slant"
     UNDERLINE: str = "underline"
@@ -67,20 +65,57 @@ class Icon:
     _KIMG = 3
     _META = {
         WEIGHT: {
-            _KDATA_PNG: b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFCKJt4AAAApElEQVQ4y83SMQ5BQRSF4Q8lhVIUWpFoLMACWAClvehtwibUCo1EdKLQSHSUJF5EnmYkIooxDSeZTM7M5L9zTy6/VuHDWRe1F3/HFptY6A35hzVFMQaQY/DiS+jhitH74xjiHTPMQ3tfA6CKNvYxIeZYYxd8B3VkaOIY84PsrYUDypikhPhUP9y1UjKARdgbKYAKxrhglTpIZwxTRlmovMTJ3+kBfHQpHDGWZagAAAAASUVORK5CYII=",
-            _KDATA_GIF: b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIfjI+py70AI2gT1Zcgu4ZnqW1gqHiB2ZXbJ4LOC8dLAQA7",
+            _KDATA_PNG: (
+                b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFC"
+                b"KJt4AAAApElEQVQ4y83SMQ5BQRSF4Q8lhVIUWpFoLMACWAClvehtwibUCo1EdKLQSHSU"
+                b"JF5EnmYkIooxDSeZTM7M5L9zTy6/VuHDWRe1F3/HFptY6A35hzVFMQaQY/DiS+jhitH7"
+                b"4xjiHTPMQ3tfA6CKNvYxIeZYYxd8B3VkaOIY84PsrYUDypikhPhUP9y1UjKARdgbKYAK"
+                b"xrhglTpIZwxTRlmovMTJ3+kBfHQpHDGWZagAAAAASUVORK5CYII="
+            ),
+            _KDATA_GIF: (
+                b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIfjI+py70AI2gT1Zcg"
+                b"u4ZnqW1gqHiB2ZXbJ4LOC8dLAQA7"
+            ),
         },
         SLANT: {
-            _KDATA_PNG: b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFCKJt4AAAAj0lEQVQ4y83SMQ4BURCH8Z8tcASNiMYdFCoaLsLxREGlcgeFZqPTU5AtaKYQid31FEwymeJNvvle8ufX1Sh5a2MWs48DTtjVhQ9R4P7UeYrlCsvULzZxxjwVMAn13ruFrAIwxR7HbwCbVP1u6I9TAQtc0Cpbyir0t7h9ejl/CU8Roaod5RE6GATsinXMP6wH1K8dDvLj3yoAAAAASUVORK5CYII=",
-            _KDATA_GIF: b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIajI+py+0AoTNyUnsADtX2qW2hNzbRt6WqUgAAOw==",
+            _KDATA_PNG: (
+                b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFC"
+                b"KJt4AAAAj0lEQVQ4y83SMQ4BURCH8Z8tcASNiMYdFCoaLsLxREGlcgeFZqPTU5AtaKYQ"
+                b"id31FEwymeJNvvle8ufX1Sh5a2MWs48DTtjVhQ9R4P7UeYrlCsvULzZxxjwVMAn13ruF"
+                b"rAIwxR7HbwCbVP1u6I9TAQtc0Cpbyir0t7h9ejl/CU8Roaod5RE6GATsinXMP6wH1K8d"
+                b"DvLj3yoAAAAASUVORK5CYII="
+            ),
+            _KDATA_GIF: (
+                b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIajI+py+0AoTNyUnsA"
+                b"DtX2qW2hNzbRt6WqUgAAOw=="
+            ),
         },
         UNDERLINE: {
-            _KDATA_PNG: b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFCKJt4AAAAl0lEQVQ4y83TMQrCQBCF4S9RIZfRUrGyt5JcRy+lgq2Nd9B72AhBtJkikY0JCJIHU+z/lsfs7ixD1BJFghfhdapCmeBleA3liY3jqF48//W8qYBnCx+F1xlwwzTBZ7j26WqHO+Y1tgi27RMwwTFu/BJV4RBeQ1lLSIYNVrE+Y/+XCazw6qiqPpHZx6iu47m+6YkTHsP4eW9nXx7XH08P8gAAAABJRU5ErkJggg==",
-            _KDATA_GIF: b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIdjI+py72g4ItMIpuw0Qdg33yOR3KR6YTlmrbuGxQAOw==",
+            _KDATA_PNG: (
+                b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFC"
+                b"KJt4AAAAl0lEQVQ4y83TMQrCQBCF4S9RIZfRUrGyt5JcRy+lgq2Nd9B72AhBtJkikY0J"
+                b"CJIHU+z/lsfs7ixD1BJFghfhdapCmeBleA3liY3jqF48//W8qYBnCx+F1xlwwzTBZ7j2"
+                b"6WqHO+Y1tgi27RMwwTFu/BJV4RBeQ1lLSIYNVrE+Y/+XCazw6qiqPpHZx6iu47m+6YkT"
+                b"HsP4eW9nXx7XH08P8gAAAABJRU5ErkJggg=="
+            ),
+            _KDATA_GIF: (
+                b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIdjI+py72g4ItMIpuw"
+                b"0Qdg33yOR3KR6YTlmrbuGxQAOw=="
+            ),
         },
         OVERSTRIKE: {
-            _KDATA_PNG: b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFCKJt4AAAAyUlEQVQ4y83Sv0rCYRTG8Y8aKC3SHiSCQ0GBY0OjEXQPgpfR4Cx4DQ1BV9AQBN1GhEsRPxC3oKZ+g3+WM8QPlVcXfeCFF855vzznOS+7VmVN7QxXaGGK71RoGY+YF84TaimAHv5wEw6ruEaGyxTAPV42sVtUhnPUUwAH/+4NDHCII0wiuBl+8YE8Ar3D1yoHOV7xGY/LaKITeWylOsbop2SwTD94w0lK8xDPOI01VnAbo3VTABcxf/EjPSxzXFqznTaOo+cdI3upBXtuKCA7o2yvAAAAAElFTkSuQmCC",
-            _KDATA_GIF: b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIdjI+py80AowOIPusOnrFD5XmZsWXfcpJcN7auWwAAOw==",
+            _KDATA_PNG: (
+                b"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA3XAAAN1wFC"
+                b"KJt4AAAAyUlEQVQ4y83Sv0rCYRTG8Y8aKC3SHiSCQ0GBY0OjEXQPgpfR4Cx4DQ1BV9AQ"
+                b"BN1GhEsRPxC3oKZ+g3+WM8QPlVcXfeCFF855vzznOS+7VmVN7QxXaGGK71RoGY+YF84T"
+                b"aimAHv5wEw6ruEaGyxTAPV42sVtUhnPUUwAH/+4NDHCII0wiuBl+8YE8Ar3D1yoHOV7x"
+                b"GY/LaKITeWylOsbop2SwTD94w0lK8xDPOI01VnAbo3VTABcxf/EjPSxzXFqznTaOo+cd"
+                b"I3upBXtuKCA7o2yvAAAAAElFTkSuQmCC"
+            ),
+            _KDATA_GIF: (
+                b"R0lGODlhEAAQAIABAAAAAP///yH5BAEKAAEALAAAAAAQABAAAAIdjI+py80AowOIPusO"
+                b"nrFD5XmZsWXfcpJcN7auWwAAOw=="
+            ),
         },
     }
 
@@ -93,9 +128,7 @@ class Icon:
                 data_key = cls._KDATA_GIF
                 if tk.TkVersion >= 8.6:
                     data_key = cls._KDATA_PNG
-                icon = tk.PhotoImage(
-                    data=cls._META[icon_id][data_key], master=master
-                )
+                icon = tk.PhotoImage(data=cls._META[icon_id][data_key], master=master)
                 cls._META[icon_id][cls._KIMG] = icon
         return icon
 
@@ -130,16 +163,15 @@ class FontInput(WidgetConfigureMixin, baseui.FontInputUI):
     @classmethod
     def _init_font_size(cls):
         if cls.FONT_SIZE_DEFAULT is None:
-            font: tk.font.Font = tk.font.nametofont("TkDefaultFont")
-            size = font.cget("size")
+            default_font: font.Font = font.nametofont("TkDefaultFont")
+            size = default_font.cget("size")
             cls.FONT_SIZE_DEFAULT = abs(size)
-            # print(abs(size), font.actual())
 
     def _widget_cget(self, option):
         if option == "value":
             return self._font_var.get()
         if option == "variable":
-            return self._entry_var
+            return self._font_var
         return super()._widget_cget(option)
 
     def _configure_get(self, option):
@@ -195,7 +227,7 @@ class FontInput(WidgetConfigureMixin, baseui.FontInputUI):
         )
         self.wsize.configure(values=sizes)
 
-        families = sorted(tk.font.families())
+        families = sorted(font.families())
         values = [""] + PREDEFINED_FONTS + families
         self.wfamily.configure(values=values)
 
@@ -212,7 +244,7 @@ class FontInput(WidgetConfigureMixin, baseui.FontInputUI):
         key = "size"
         if fdesc[key]:
             self.size_var.set(fdesc[key])
-        modifiers = fdesc["modifiers"]
+        modifiers: dict = fdesc.get("modifiers", {})
         if "bold" in modifiers:
             self.w_var.set(True)
         if "italic" in modifiers:
@@ -242,9 +274,7 @@ class FontInput(WidgetConfigureMixin, baseui.FontInputUI):
             modifiers.append("overstrike")
         modifiers_str = " ".join(modifiers)
         font_tpl = "{{{family}}} {size} {{{modifiers}}}"
-        return font_tpl.format(
-            family=family, size=size, modifiers=modifiers_str
-        )
+        return font_tpl.format(family=family, size=size, modifiers=modifiers_str)
 
     def _form_clear(self):
         self.family_var.set("")
@@ -275,7 +305,7 @@ class FontInput(WidgetConfigureMixin, baseui.FontInputUI):
         if curr_value != new_value:
             self._font_var.set(new_value)
             self.event_generate(self.EVENT_FONT_CHANGED)
-            print(new_value)
+            # print(new_value)
         self._fp_cb = None
 
     def on_keypress_after(self):

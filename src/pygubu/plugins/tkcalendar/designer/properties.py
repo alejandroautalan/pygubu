@@ -1,7 +1,7 @@
-from pygubu.i18n import _
+# pylint: disable=invalid-name
 from pygubu.api.v1 import register_custom_property
+from pygubu.i18n import _
 from pygubu.plugins.tkcalendar import _plugin_uid
-
 
 _builder_all = f"{_plugin_uid}.*"
 _calendar = f"{_plugin_uid}.Calendar"
@@ -55,7 +55,8 @@ _base_prop_desc = (
             "values": ("", "true", "false"),
             "state": "readonly",
             "help": _(
-                "whether to display the last days of the previous month and the first of the next month."
+                "whether to display the last days of the previous month"
+                + " and the first of the next month."
             ),
         },
     ),

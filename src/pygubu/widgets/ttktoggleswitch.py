@@ -4,7 +4,7 @@ This module provides a fallback class to use ttk::toggleswitch from tk 9.1
 until is added to tkinter.
 """
 
-import tkinter.ttk as ttk
+from tkinter import ttk
 
 
 class Toggleswitch(ttk.Widget):

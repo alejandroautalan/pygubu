@@ -27,9 +27,9 @@ class LazyTranslator:
         return f"LazyTranslator('{self._message}')"
 
 
-def setup_translator(translator):
-    global _real_translator
-    _real_translator = translator
+def setup_translator(translator_func):
+    global _real_translator  # pylint: disable=global-statement
+    _real_translator = translator_func
 
 
 def translator(message: str) -> str:
@@ -42,4 +42,4 @@ def noop_translator(message: str) -> str:
 
 if "PYGUBU_LAZY_TRANSLATOR" in os.environ:
     # Environment variable is set in pygubu-designer to activate string translations.
-    _ = T = translator
+    _ = T = translator  # pylint: disable=invalid-name

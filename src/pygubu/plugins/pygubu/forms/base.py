@@ -1,9 +1,4 @@
-import tkinter as tk
-from pygubu.api.v1 import BuilderObject
-from pygubu.i18n import _
-
-
-class WidgetBOMixin:
+class WidgetBOMixin:  # pylint: disable=too-few-public-methods
     """Manages base widget properties."""
 
     FIELD_NAME_PROP = "field_name"

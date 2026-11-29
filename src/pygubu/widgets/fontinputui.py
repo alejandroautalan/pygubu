@@ -13,9 +13,7 @@ class FontInputUI(ttk.Frame):
         self.family_var = tk.StringVar()
         self.wfamily.configure(textvariable=self.family_var)
         self.wfamily.pack(expand=False, fill="x", side="top")
-        self.wfamily.bind(
-            "<<ComboboxSelected>>", self.call_process_form, add=""
-        )
+        self.wfamily.bind("<<ComboboxSelected>>", self.call_process_form, add="")
         self.wfamily.bind("<FocusOut>", self.call_process_form, add="")
         self.wfamily.bind("<KeyPress>", self.on_keypress, add="")
         frame3 = ttk.Frame(self)

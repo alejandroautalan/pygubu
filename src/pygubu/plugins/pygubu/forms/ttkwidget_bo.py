@@ -1,20 +1,15 @@
-import tkinter as tk
-import pygubu.forms.ttkwidget as ttkwidget
-import pygubu.plugins.tk.tkstdwidgets as tkw
 import pygubu.plugins.ttk.ttkstdwidgets as ttkw
-
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-)
-from pygubu.plugins.pygubu.scrollbarhelper_bo import TTKSBHelperBO
+from pygubu.api.v1 import register_widget
+from pygubu.forms import ttkwidget
 from pygubu.plugins.pygubu._config import (
-    nspygubu,
-    _section_forms,
     GCONTAINER,
     GDISPLAY,
     GINPUT,
+    _section_forms,
+    nspygubu,
 )
+from pygubu.plugins.pygubu.scrollbarhelper_bo import TTKSBHelperBO
+
 from .base import WidgetBOMixin
 from .tkwidget_bo import _tk_text_builder_uid
 
@@ -85,9 +80,7 @@ register_widget(
 class CheckbuttonBO(WidgetBOMixin, ttkw.TTKCheckbutton):
     class_ = ttkwidget.Checkbutton
     properties = ttkw.TTKCheckbutton.properties + WidgetBOMixin.base_properties
-    ro_properties = (
-        ttkw.TTKCheckbutton.ro_properties + WidgetBOMixin.base_properties
-    )
+    ro_properties = ttkw.TTKCheckbutton.ro_properties + WidgetBOMixin.base_properties
 
 
 register_widget(
@@ -102,9 +95,7 @@ register_widget(
 class ComboboxBO(WidgetBOMixin, ttkw.TTKCombobox):
     class_ = ttkwidget.Combobox
     properties = ttkw.TTKCombobox.properties + WidgetBOMixin.base_properties
-    ro_properties = (
-        ttkw.TTKCombobox.ro_properties + WidgetBOMixin.base_properties
-    )
+    ro_properties = ttkw.TTKCombobox.ro_properties + WidgetBOMixin.base_properties
 
 
 register_widget(

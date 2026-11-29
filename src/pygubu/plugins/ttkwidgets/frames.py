@@ -1,8 +1,12 @@
+# pylint:disable=import-error
 import tkinter as tk
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+
 from ttkwidgets.frames import ScrolledFrame, ToggledFrame
+
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 
 
@@ -17,9 +21,7 @@ class ScrolledFrameBO(TTKFrame):
         "canvasborder",
         "autohidescrollbar",
     )
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKFrame.ro_properties + OPTIONS_CUSTOM
 
     def get_child_master(self):
@@ -41,7 +43,7 @@ class ScrolledFrameBO(TTKFrame):
         return super()._code_process_property_value(targetid, pname, value)
 
 
-_builder_uid = f"{_plugin_uid}.ScrolledFrame"
+_builder_uid = f"{_plugin_uid}.ScrolledFrame"  # pylint:disable=invalid-name
 register_widget(
     _builder_uid,
     ScrolledFrameBO,
@@ -83,9 +85,7 @@ class ToggledFrameBO(TTKFrame):
         "width",
         "text",
     )
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKFrame.ro_properties + OPTIONS_CUSTOM
 
     def get_child_master(self):

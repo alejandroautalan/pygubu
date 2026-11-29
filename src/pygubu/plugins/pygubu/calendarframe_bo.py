@@ -1,11 +1,8 @@
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-    register_custom_property,
-)
+from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
-from pygubu.widgets.calendarframe import CalendarView, CalendarFrame
-from ._config import nspygubu, _section_widgets, GDISPLAY
+from pygubu.widgets.calendarframe import CalendarFrame, CalendarView
+
+from ._config import GDISPLAY, _section_widgets, nspygubu
 
 
 class CalendarViewBO(BuilderObject):
@@ -56,6 +53,4 @@ register_widget(
     public=False,
 )
 # Register old name until removal
-register_widget(
-    nspygubu.builder_old.calendarframe, CalendarFrameBO, public=False
-)
+register_widget(nspygubu.builder_old.calendarframe, CalendarFrameBO, public=False)

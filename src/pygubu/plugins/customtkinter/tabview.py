@@ -1,12 +1,9 @@
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-    register_custom_property,
-)
-from ._config import _designer_tabs, nsctk, GCONTAINER
-from .ctkbase import CTkBaseMixin
+from customtkinter import CTkTabview  # pylint:disable=import-error
 
-from customtkinter import CTkTabview
+from pygubu.api.v1 import BuilderObject, register_widget
+
+from ._config import GCONTAINER, _designer_tabs, nsctk
+from .ctkbase import CTkBaseMixin
 
 
 class CTkTabviewBO(CTkBaseMixin, BuilderObject):

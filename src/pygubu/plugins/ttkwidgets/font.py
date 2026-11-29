@@ -1,20 +1,23 @@
+# pylint:disable=import-error
 import tkinter as tk
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.tk.tkstdwidgets import TKListbox
-from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame, TTKCombobox
+
 from ttkwidgets.font import (
     FontFamilyDropdown,
     FontFamilyListbox,
-    FontSelectFrame,
     FontPropertiesFrame,
+    FontSelectFrame,
     FontSizeDropdown,
 )
 
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.tk.tkstdwidgets import TKListbox
+from pygubu.plugins.ttk.ttkstdwidgets import TTKCombobox, TTKFrame
+
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
-from .utils import CallbakInitArgMixin
 from .autocomplete import AutocompleteComboboxBO
 from .scrolledlistbox import ScrolledListboxBO
+from .utils import CallbakInitArgMixin
 
 
 class FontFamilyDropdownBO(CallbakInitArgMixin, AutocompleteComboboxBO):
@@ -26,9 +29,7 @@ class FontFamilyDropdownBO(CallbakInitArgMixin, AutocompleteComboboxBO):
     )
     OPTIONS_CUSTOM = ("callback",)
     properties = (
-        AutocompleteComboboxBO.OPTIONS_STANDARD
-        + OPTIONS_SPECIFIC
-        + OPTIONS_CUSTOM
+        AutocompleteComboboxBO.OPTIONS_STANDARD + OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     )
     ro_properties = TTKCombobox.ro_properties
     command_properties = ("callback",)
@@ -42,7 +43,7 @@ class FontFamilyDropdownBO(CallbakInitArgMixin, AutocompleteComboboxBO):
         return args
 
 
-_builder_uid = f"{_plugin_uid}.FontFamilyDropdown"
+_builder_uid = f"{_plugin_uid}.FontFamilyDropdown"  # pylint:disable=invalid-name
 register_widget(
     _builder_uid,
     FontFamilyDropdownBO,
@@ -54,9 +55,7 @@ register_custom_property(
     _builder_uid,
     "callback",
     "simplecommandentry",
-    help=_(
-        "name of the callback function with one argument: the font family name"
-    ),
+    help=_("name of the callback function with one argument: the font family name"),
 )
 
 
@@ -110,9 +109,7 @@ register_custom_property(
     _builder_uid,
     "callback",
     "simplecommandentry",
-    help=_(
-        "name of the callback function with one argument: the font family name"
-    ),
+    help=_("name of the callback function with one argument: the font family name"),
 )
 
 
@@ -120,9 +117,7 @@ class FontSelectFrameBO(CallbakInitArgMixin, TTKFrame):
     class_ = FontSelectFrame
     container = False
     OPTIONS_CUSTOM = ("callback",)
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKFrame.ro_properties + OPTIONS_CUSTOM
     command_properties = ("callback",)
 
@@ -158,9 +153,7 @@ class FontPropertiesFrameBO(CallbakInitArgMixin, TTKFrame):
     class_ = FontPropertiesFrame
     container = False
     OPTIONS_CUSTOM = ("callback", "label", "fontsize")
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKFrame.ro_properties + OPTIONS_CUSTOM
     command_properties = ("callback",)
 
@@ -220,9 +213,7 @@ class FontSizeDropdownBO(CallbakInitArgMixin, AutocompleteComboboxBO):
     )
     OPTIONS_CUSTOM = ("callback",)
     properties = (
-        AutocompleteComboboxBO.OPTIONS_STANDARD
-        + OPTIONS_SPECIFIC
-        + OPTIONS_CUSTOM
+        AutocompleteComboboxBO.OPTIONS_STANDARD + OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     )
     ro_properties = TTKCombobox.ro_properties
     command_properties = ("callback",)
@@ -248,7 +239,5 @@ register_custom_property(
     _builder_uid,
     "callback",
     "simplecommandentry",
-    help=_(
-        "name of the callback function on click with single argument: size: int"
-    ),
+    help=_("name of the callback function on click with single argument: size: int"),
 )

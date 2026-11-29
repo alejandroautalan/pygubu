@@ -1,11 +1,13 @@
 import tkinter as tk
+
 from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.plugins.ttk.ttkstdwidgets import TTKButton
-from pygubu.widgets.pathchooserinput import PathChooserInput, PathChooserButton
-from ._config import nspygubu, _section_widgets, GINPUT
+from pygubu.widgets.pathchooserinput import PathChooserButton, PathChooserInput
+
+from ._config import GINPUT, _section_widgets, nspygubu
 
 
-class PathChooserBaseMixin:
+class PathChooserBaseMixin:  # pylint:disable=too-few-public-methods
     base_properties = (
         "type",
         "path",

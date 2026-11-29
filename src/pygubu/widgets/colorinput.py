@@ -1,10 +1,9 @@
 #!/usr/bin/python3
 import tkinter as tk
-import tkinter.colorchooser
-import tkinter.ttk as ttk
+from tkinter import colorchooser, ttk
+
 from pygubu.utils.widget import WidgetConfigureMixin
 from pygubu.widgets.colorinputui import ColorInputUI
-
 
 #
 # Manual user code
@@ -90,7 +89,7 @@ class ColorInput(WidgetConfigureMixin, ColorInputUI):
         current = self._entry_var.get()
         current = current if self.is_color(current) else None
         txtcolor = None
-        _, txtcolor = tk.colorchooser.askcolor(current, parent=self)
+        _, txtcolor = colorchooser.askcolor(current, parent=self)
         if txtcolor is not None:
             self._set_value(txtcolor)
             self.event_generate(self.EVENT_COLOR_CHANGED)

@@ -1,11 +1,10 @@
 import importlib
-from typing import Optional
-from pygubu.i18n import _
+
 from pygubu.api.v1 import BuilderLoaderPlugin, IDesignerPlugin
+from pygubu.i18n import _
 
-
-_designer_tab_label = _("tkintertable")
-_plugin_uid = "tkintertable"
+_designer_tab_label = _("tkintertable")  # pylint: disable=invalid-name
+_plugin_uid = "tkintertable"  # pylint: disable=invalid-name
 
 
 class TkintertableLoader(BuilderLoaderPlugin, IDesignerPlugin):
@@ -45,7 +44,7 @@ class TkintertableLoader(BuilderLoaderPlugin, IDesignerPlugin):
         """Make widget just display with minimal functionality."""
         if builder_uid.endswith(f"{_plugin_uid}.TableCanvas"):
 
-            def _no_op(event=None):
+            def _no_op(_event=None):
                 pass
 
             seqlist = (
@@ -54,7 +53,8 @@ class TkintertableLoader(BuilderLoaderPlugin, IDesignerPlugin):
                 "<Button-3>",
                 "<Button-4>",
                 "<Button-5>",
-                "<MouseWheel>" "<Double-Button-1>",
+                "<MouseWheel>",
+                "<Double-Button-1>",
                 "<Control-Button-1>",
                 "<Shift-Button-1>",
                 "<B1-Motion>",

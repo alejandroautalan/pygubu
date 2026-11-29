@@ -1,4 +1,3 @@
-import xml.etree.ElementTree as ET
 from collections import namedtuple
 
 from .builderobject import CLASS_MAP
@@ -37,9 +36,7 @@ class WidgetMeta:
         self.properties_defaults = (
             properties_defaults if properties_defaults is not None else {}
         )
-        self.layout_defaults = (
-            layout_defaults if layout_defaults is not None else {}
-        )
+        self.layout_defaults = layout_defaults if layout_defaults is not None else {}
         self._named = False
         # init defaults
         self.apply_properties_defaults()
@@ -103,11 +100,7 @@ class WidgetMeta:
     def get_gridrc_value(self, rctype, rcid, pname):
         value = None
         for line in self.gridrc_properties:
-            if (
-                line.rctype == rctype
-                and line.rcid == rcid
-                and line.pname == pname
-            ):
+            if line.rctype == rctype and line.rcid == rcid and line.pname == pname:
                 value = line.pvalue
                 break
         return value
@@ -154,6 +147,7 @@ class WidgetMeta:
                 rc.append(line)
         self.gridrc_properties = rc
 
+    # pylint: disable=protected-access
     def copy_properties(self, wfrom):
         # Used on preview methods
         self.properties = wfrom.properties.copy()
@@ -163,36 +157,3 @@ class WidgetMeta:
         self.bindings = wfrom.bindings.copy()
         self._manager = wfrom._manager
         self._container_manager = wfrom._container_manager
-
-
-if __name__ == "__main__":
-    w = WidgetMeta("mywidget", "w1")
-    w.manager = "pack"
-    w.properties = {"key1": "value1", "key2": "value2"}
-    w.bindings = [
-        BindingMeta("<<event_1>>", "callback_1", ""),
-        BindingMeta("<<event_2>>", "callback_2", "+"),
-    ]
-    w.layout_properties = {"prop1": "value1", "prop2": "value2"}
-
-    print("To xml")
-    node = w.to_xmlnode()
-    node = ET.tostring(node)
-    print(node, end="\n\n")
-
-    print("From xml:")
-    strdata = """<?xml version='1.0' encoding='utf-8'?>
-<object class="ttk.Label" id="Label_1">
-        <property name="text" translatable="yes">Label_1</property>
-        <property name="background">yellow</property>
-        <layout manager="grid">
-          <property name="propagate">True</property>
-          <property type="row" id="0" name="pad">20</property>
-          <property type="col" id="0" name="pad">10</property>
-          <property type="row" id="0" name="weight">1</property>
-        </layout>
-      </object>
-    """
-    node = ET.fromstring(strdata)
-    meta = WidgetMeta.from_xmlnode(node)
-    print(meta)

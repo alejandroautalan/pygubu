@@ -1,28 +1,23 @@
 import tkinter as tk
-import tkinter.ttk as ttk
-from abc import ABC, ABCMeta, abstractmethod
+from abc import ABC, abstractmethod
+from tkinter import ttk
 
 
 class IThemeBuilder(ABC):
     @abstractmethod
-    def theme_name(self) -> str:
-        ...
+    def theme_name(self) -> str: ...
 
     @abstractmethod
-    def theme_parent(self) -> str:
-        ...
+    def theme_parent(self) -> str: ...
 
     @abstractmethod
-    def theme_settings(self):
-        ...
+    def theme_settings(self): ...
 
     @abstractmethod
-    def db_settings(self):
-        ...
+    def db_settings(self): ...
 
     @abstractmethod
-    def tk_palette(self):
-        ...
+    def tk_palette(self): ...
 
     def create(self, master):
         style = ttk.Style(master)

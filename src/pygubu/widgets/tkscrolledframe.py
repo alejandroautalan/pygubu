@@ -1,9 +1,7 @@
+# pylint: disable=invalid-name,no-member
 import tkinter as tk
 
-from pygubu.binding import (
-    ApplicationLevelBindManager as BindManager,
-    remove_binding,
-)
+from pygubu.binding import ApplicationLevelBindManager as BindManager
 
 
 class ScrolledFrameBase:
@@ -75,7 +73,7 @@ class ScrolledFrameBase:
             value = float(value)
         if mode is None:
             return self.hsb.get()
-        elif mode == "moveto":
+        if mode == "moveto":
             frameWidth = self.innerframe.winfo_reqwidth()
             self._startX = value * float(frameWidth)
         else:  # mode == 'scroll'
@@ -85,8 +83,8 @@ class ScrolledFrameBase:
             else:
                 jump = clipperWidth
             self._startX = self._startX + value * jump
-
         self.reposition()
+        return None
 
     # Called when the user clicks in the vertical scrollbar.
     # Calculates new position of frame then calls reposition() to
@@ -97,7 +95,7 @@ class ScrolledFrameBase:
             value = float(value)
         if mode is None:
             return self.vsb.get()
-        elif mode == "moveto":
+        if mode == "moveto":
             frameHeight = self.innerframe.winfo_reqheight()
             self._startY = value * float(frameHeight)
         else:  # mode == 'scroll'
@@ -107,10 +105,10 @@ class ScrolledFrameBase:
             else:
                 jump = clipperHeight
             self._startY = self._startY + value * jump
-
         self.reposition()
+        return None
 
-    def _reposition(self, event):
+    def _reposition(self, event):  # pylint: disable=unused-argument
         self.reposition()
 
     def _getxview(self):
@@ -132,8 +130,7 @@ class ScrolledFrameBase:
                 self._startX = frameWidth - clipperWidth
                 endScrollX = 1.0
             else:
-                if self._startX < 0:
-                    self._startX = 0
+                self._startX = max(self._startX, 0)
                 endScrollX = (self._startX + clipperWidth) / float(frameWidth)
             relwidth = ""
 
@@ -160,8 +157,7 @@ class ScrolledFrameBase:
                 self._startY = frameHeight - clipperHeight
                 endScrollY = 1.0
             else:
-                if self._startY < 0:
-                    self._startY = 0
+                self._startY = max(self._startY, 0)
                 endScrollY = (self._startY + clipperHeight) / float(frameHeight)
             relheight = ""
 
@@ -264,13 +260,9 @@ class ScrolledFrameBase:
             BindManager.init_mousewheel_binding(self)
 
             if self.hsb and not hasattr(self.hsb, "on_mousewheel"):
-                self.hsb.on_mousewheel = BindManager.make_onmousewheel_cb(
-                    self, "x", 2
-                )
+                self.hsb.on_mousewheel = BindManager.make_onmousewheel_cb(self, "x", 2)
             if self.vsb and not hasattr(self.vsb, "on_mousewheel"):
-                self.vsb.on_mousewheel = BindManager.make_onmousewheel_cb(
-                    self, "y", 2
-                )
+                self.vsb.on_mousewheel = BindManager.make_onmousewheel_cb(self, "y", 2)
 
             main_sb = self.vsb or self.hsb
             if main_sb:

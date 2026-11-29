@@ -1,8 +1,11 @@
+# pylint: disable=import-error,invalid-name
 import awesometkinter as atk
+
 from pygubu.api.v1 import register_widget
 from pygubu.plugins.tk.tkstdwidgets import TKCheckbutton
 from pygubu.plugins.ttk.ttkstdwidgets import TTKButton, TTKRadiobutton
-from ..awesometkinter import _plugin_uid, _designer_tabs
+
+from ..awesometkinter import _designer_tabs, _plugin_uid
 
 
 class Button3dBO(TTKButton):
@@ -27,12 +30,8 @@ class RadiobuttonBO(TTKRadiobutton):
         "ind_outline_color",
         "font",
     )
-    properties = (
-        OPTIONS_STANDARD + TTKRadiobutton.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
-    ro_properties = (
-        TTKRadiobutton.ro_properties + OPTIONS_CUSTOM + ("text", "value")
-    )
+    properties = OPTIONS_STANDARD + TTKRadiobutton.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
+    ro_properties = TTKRadiobutton.ro_properties + OPTIONS_CUSTOM + ("text", "value")
     class_ = atk.Radiobutton
 
 
@@ -53,9 +52,7 @@ class CheckbuttonBO(TKCheckbutton):
         "text_color",
     )
     properties = (
-        TKCheckbutton.OPTIONS_STANDARD
-        + TKCheckbutton.OPTIONS_SPECIFIC
-        + OPTIONS_CUSTOM
+        TKCheckbutton.OPTIONS_STANDARD + TKCheckbutton.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     )
     ro_properties = TKCheckbutton.ro_properties + OPTIONS_CUSTOM
     class_ = atk.Checkbutton

@@ -1,12 +1,11 @@
-import tkinter as tk
-import tkinter.ttk as ttk
+from tkinter import ttk
 
 from pygubu.widgets.tkscrollbarhelper import ScrollbarHelperBase
 
 
 class TTKScrollbarHelperFactory(type):
-    def __new__(cls, clsname, superclasses, attrs):
-        return type.__new__(cls, str(clsname), superclasses, attrs)
+    def __new__(mcs, clsname, superclasses, attrs):
+        return type.__new__(mcs, str(clsname), superclasses, attrs)
 
 
 ScrollbarHelper = TTKScrollbarHelperFactory(

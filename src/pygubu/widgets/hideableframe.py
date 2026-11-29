@@ -1,4 +1,4 @@
-import tkinter.ttk as ttk
+from tkinter import ttk
 
 from pygubu.utils.widget import HideableMixin
 
@@ -9,6 +9,3 @@ class HideableFrame(HideableMixin, ttk.Frame):
 
     myframe.hidden = True
     """
-
-    def __init__(self, *args, **kw):
-        super().__init__(*args, **kw)

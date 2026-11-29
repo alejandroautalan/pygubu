@@ -3,9 +3,10 @@ from pygubu.plugins.ttk.ttkstdwidgets import (
     TTKTreeviewBO,
     TTKTreeviewColumnBO,
 )
-from .scrollbarhelper_bo import TTKSBHelperBO
 from pygubu.widgets.editabletreeview import EditableTreeview
-from ._config import nspygubu, _section_widgets, GDISPLAY
+
+from ._config import GDISPLAY, _section_widgets, nspygubu
+from .scrollbarhelper_bo import TTKSBHelperBO
 
 
 class EditableTreeviewBO(TTKTreeviewBO):

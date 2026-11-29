@@ -1,7 +1,9 @@
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+# pylint:disable=import-error
 from ttkwidgets import ItemsCanvas
+
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
 
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 
@@ -17,9 +19,7 @@ class ItemsCanvasBO(TTKFrame):
         "callback_move",
         "function_new",
     )
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     command_properties = (
         "callback_add",
         "callback_del",
@@ -45,7 +45,7 @@ class ItemsCanvasBO(TTKFrame):
         return args
 
 
-_builder_uid = f"{_plugin_uid}.ItemsCanvas"
+_builder_uid = f"{_plugin_uid}.ItemsCanvas"  # pylint:disable=invalid-name
 register_widget(
     _builder_uid,
     ItemsCanvasBO,
@@ -87,7 +87,8 @@ register_custom_property(
     "callback_move",
     "simplecommandentry",
     help=_(
-        "callback for when an item is moved, with args: (int item, int rectangle, int x, int y)"
+        "callback for when an item is moved, with args: "
+        + "(int item, int rectangle, int x, int y)"
     ),
 )
 register_custom_property(

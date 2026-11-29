@@ -1,11 +1,10 @@
 import json
 import operator
-import sys
 import xml.etree.ElementTree as ET
 
 from .builderobject import CLASS_MAP, TRANSLATABLE_PROPERTIES
-from .widgetmeta import BindingMeta, GridRCLine, WidgetMeta
 from .resource import ResouceDefinition
+from .widgetmeta import BindingMeta, GridRCLine, WidgetMeta
 
 
 # in-place prettyprint formatter
@@ -16,8 +15,8 @@ def indent(elem, level=0):
             elem.text = i + "  "
         if not elem.tail or not elem.tail.strip():
             elem.tail = i
-        for elem in elem:
-            indent(elem, level + 1)
+        for child_elem in elem:
+            indent(child_elem, level + 1)
         if not elem.tail or not elem.tail.strip():
             elem.tail = i
     else:
@@ -224,7 +223,7 @@ class UIDefinition:
     def xmlnode_to_widget(self, element):
         elemid = element.get("id")
         meta = self.wmetaclass(element.get("class"), elemid)
-        meta.is_named = True if element.get("named") is not None else False
+        meta.is_named = bool(element.get("named"))
 
         # properties
         properties = element.findall("./property")
@@ -240,9 +239,7 @@ class UIDefinition:
         bindings = []
         bind_elements = element.findall("./bind")
         for e in bind_elements:
-            binding = BindingMeta(
-                e.get("sequence"), e.get("handler"), e.get("add")
-            )
+            binding = BindingMeta(e.get("sequence"), e.get("handler"), e.get("add"))
             bindings.append(binding)
         meta.bindings = bindings
 
@@ -287,9 +284,7 @@ class UIDefinition:
                     meta.container_properties[pname] = p.text
                 else:
                     # GRID RC PROPERTY
-                    pvalue = (
-                        "" if p.text is None else p.text
-                    )  # fix malformed xml saved
+                    pvalue = "" if p.text is None else p.text  # fix malformed xml saved
                     line = GridRCLine(ptype, p.get("id"), pname, pvalue)
                     meta.gridrc_properties.append(line)
 
@@ -319,6 +314,7 @@ class UIDefinition:
             # Try to setup:
             #   - container_manager
             #   - gridrc properties. gridrc properties are on the children.
+            clmanager = meta.manager
             child_layouts = element.findall("./child/object/layout")
             rclines_loaded = set()
             if child_layouts is not None:
@@ -420,7 +416,7 @@ class UIDefinition:
             dv = json.loads(pvalue)
             if isinstance(dv, dict):
                 if "value" not in dv:
-                    raise Exception("Invalid json value for property")
+                    raise ValueError("Invalid json value for property")
                 for k, attrval in dv.items():
                     if k != "value":
                         pnode.set(k, str(attrval))
@@ -485,9 +481,7 @@ class UIDefinition:
                 pnode.text = wmeta.container_properties[prop]
                 clnode.append(pnode)
 
-            lines = sorted(
-                wmeta.gridrc_properties, key=operator.itemgetter(0, 1, 2)
-            )
+            lines = sorted(wmeta.gridrc_properties, key=operator.itemgetter(0, 1, 2))
             for line in lines:
                 p = ET.Element("property")
                 p.set("type", line.rctype)
@@ -568,9 +562,7 @@ class UIDefinition:
         self._save_custom_widgets()
         self._save_resources()
         indent(self.root)
-        self.tree.write(
-            file_or_filename, xml_declaration=True, encoding="utf-8"
-        )
+        self.tree.write(file_or_filename, xml_declaration=True, encoding="utf-8")
 
     def get_widget(self, identifier):
         wmeta = None
@@ -632,10 +624,10 @@ if __name__ == "__main__":
     fname = "managers.ui"
     ui.load_file(fname)
 
-    def print_widgets(w):
-        print(w)
-        for cw in ui.widget_children(w.identifier):
+    def print_widgets(widget):
+        print(widget)
+        for cw in ui.widget_children(widget.identifier):
             print_widgets(cw)
 
-    for w in ui.widgets():
-        print_widgets(w)
+    for test_widget in ui.widgets():
+        print_widgets(test_widget)

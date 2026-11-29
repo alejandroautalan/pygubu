@@ -1,7 +1,7 @@
-from dataclasses import dataclass, field, asdict, replace
-from typing import List, Dict, Optional, Any
 from collections.abc import Iterator
+from dataclasses import asdict, dataclass, field
 from enum import Enum, auto
+from typing import Any
 
 
 class ThemeType(Enum):
@@ -58,23 +58,21 @@ class IconSet:
         found_item = self.item_by_uid(uid)
         return self._item_for_theme(found_item, theme)
 
+    # pylint:disable=unused-argument
     def _item_for_theme(self, item: IconItem, theme: ThemeType) -> IconItem:
-        item_values = dict(
-            color_keep=False,
-            color_ondark=self.color_ondark,
-            color_onlight=self.color_onlight,
-            width=self.icon_width,
-            custom=False,
-        )
+        item_values = {
+            "color_keep": False,
+            "color_ondark": self.color_ondark,
+            "color_onlight": self.color_onlight,
+            "width": self.icon_width,
+            "custom": False,
+        }
         item_values.update(item.asdict_cleaned())
         return IconItem(**item_values)
 
     @classmethod
     def from_dict(cls, iconset_definition: dict):
-        icons = [
-            IconItem(**item_values)
-            for item_values in iconset_definition["icons"]
-        ]
+        icons = [IconItem(**item_values) for item_values in iconset_definition["icons"]]
         iconset_definition["icons"] = icons
         return cls(**iconset_definition)
 

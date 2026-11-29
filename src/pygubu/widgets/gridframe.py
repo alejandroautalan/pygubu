@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 """
 GridFrame
 
@@ -7,12 +6,13 @@ A container that arranges its child widgets in a grid.
 
 UI source file: gridframe.ui
 """
+
 # <MODULE_IMPORTS>
 import sys
 import tkinter as tk
-import tkinter.ttk as ttk
-
 from enum import Enum, auto
+from tkinter import ttk
+
 from pygubu.utils.widget import WidgetConfigureMixin
 
 if sys.version_info >= (3, 11):
@@ -136,17 +136,9 @@ class _FlexGrid(ttk.Frame):
 
         # cells setup
         sticky = (
-            self.STICKY_HMAP[self._cell_hsizing]
-            + self.STICKY_VMAP[self._cell_vsizing]
+            self.STICKY_HMAP[self._cell_hsizing] + self.STICKY_VMAP[self._cell_vsizing]
         )
-        child_grid = dict(
-            column=0,
-            row=0,
-            padx=0,
-            pady=0,
-            sticky=sticky,
-        )
-
+        child_grid = {"column": 0, "row": 0, "padx": 0, "pady": 0, "sticky": sticky}
         gap_none = (0, 0)
         gap_row, gap_col = self._gap
         gap_x = (0, gap_col)
@@ -173,7 +165,8 @@ class _FlexGrid(ttk.Frame):
             child_grid["padx"] = padx
             child_grid["pady"] = pady
             # print(
-            #     f"---\n{row_dim=} {col_dim=}\n{skip_row=} {skip_col=}\n{row_next=} {col_next=}"
+            #     f"---\n{row_dim=} {col_dim=}\n{skip_row=} {skip_col=}\n"
+            #     f"{row_next=} {col_next=}"
             #     f"\n{gap_row=} {gap_col=}\n{child_grid}"
             # )
             child.grid(**child_grid)
@@ -188,7 +181,7 @@ class _FlexGrid(ttk.Frame):
         for col, weight in enumerate(self._cols[1]):
             self.columnconfigure(col, weight=weight)
 
-        self._layout_cbid = None
+        self._realize_layout_cbid = None
 
     def index2rc(self, i, coldim):
         """Index to (row, column) coords"""
@@ -196,7 +189,7 @@ class _FlexGrid(ttk.Frame):
         r = (i - c) // coldim
         return (r, c)
 
-    def child_add(self, widget):
+    def child_add(self, widget):  # pylint:disable=unused-argument
         self.apply_layout()
 
 
@@ -228,24 +221,24 @@ class GridFrame(WidgetConfigureMixin, _FlexGrid):
 
     # WidgetConfigureMixin
 
-    def _widget_cget(self, option):
+    def _widget_cget(self, option):  # pylint:disable=too-many-return-statements
         if option == self.PROP_GRID_ANCHOR:
             return self._anchor
         if option == self.PROP_GRID_ROWS:
             return self._rows
-        elif option == self.PROP_GRID_COLS:
+        if option == self.PROP_GRID_COLS:
             return self._cols
-        elif option == self.PROP_GRID_PROPAGATE:
+        if option == self.PROP_GRID_PROPAGATE:
             return bool(self.grid_propagate())
-        elif option == self.PROP_GRID_FLOW:
+        if option == self.PROP_GRID_FLOW:
             return self._flow
-        elif option == self.PROP_GRID_GAP:
+        if option == self.PROP_GRID_GAP:
             return self._gap
-        elif option == self.PROP_GRID_EXPAND:
+        if option == self.PROP_GRID_EXPAND:
             return self._grid_expand
-        elif option == self.PROP_GRID_HSIZING:
+        if option == self.PROP_GRID_HSIZING:
             return self._cell_hsizing
-        elif option == self.PROP_GRID_VSIZING:
+        if option == self.PROP_GRID_VSIZING:
             return self._cell_vsizing
         return super()._widget_cget(option)
 
@@ -282,16 +275,16 @@ class GridFrame(WidgetConfigureMixin, _FlexGrid):
             self.apply_layout()
         return super()._configure_set(**kw)
 
-    def _configure_get(self, option):
+    def _configure_get(self, option):  # pylint:disable=too-many-return-statements
         # Option information:
         # (argvName, dbName, dbClass, defValue, current value)
         if option == self.PROP_GRID_ANCHOR:
-            return (self.PROP_GRID_ANCHOR, None, None, tk.Center, self._anchor)
+            return (self.PROP_GRID_ANCHOR, None, None, tk.CENTER, self._anchor)
         if option == self.PROP_GRID_ROWS:
             return (self.PROP_GRID_ROWS, None, None, -1, self._rows)
-        elif option == self.PROP_GRID_COLS:
+        if option == self.PROP_GRID_COLS:
             return (self.PROP_GRID_COLS, None, None, -1, self._cols)
-        elif option == self.PROP_GRID_PROPAGATE:
+        if option == self.PROP_GRID_PROPAGATE:
             return (
                 self.PROP_GRID_PROPAGATE,
                 None,
@@ -299,7 +292,7 @@ class GridFrame(WidgetConfigureMixin, _FlexGrid):
                 True,
                 bool(self.grid_propagate()),
             )
-        elif option == self.PROP_GRID_FLOW:
+        if option == self.PROP_GRID_FLOW:
             return (
                 self.PROP_GRID_FLOW,
                 None,
@@ -307,11 +300,11 @@ class GridFrame(WidgetConfigureMixin, _FlexGrid):
                 False,
                 self._flow,
             )
-        elif option == self.PROP_GRID_GAP:
+        if option == self.PROP_GRID_GAP:
             return (self.PROP_GRID_GAP, None, None, (0, 0), self._gap)
-        elif option == self.PROP_GRID_EXPAND:
+        if option == self.PROP_GRID_EXPAND:
             return (self.PROP_GRID_EXPAND, None, None, False, self._grid_expand)
-        elif option == self.PROP_GRID_HSIZING:
+        if option == self.PROP_GRID_HSIZING:
             return (
                 self.PROP_GRID_HSIZING,
                 None,
@@ -319,7 +312,7 @@ class GridFrame(WidgetConfigureMixin, _FlexGrid):
                 Sizing.SHRINK_CENTER,
                 self._cell_hsizing,
             )
-        elif option == self.PROP_GRID_VSIZING:
+        if option == self.PROP_GRID_VSIZING:
             return (
                 self.PROP_GRID_VSIZING,
                 None,
@@ -335,9 +328,13 @@ class GridFrame(WidgetConfigureMixin, _FlexGrid):
 
 
 # <MODULE_BODY>
-if __name__ == "__main__":
+def main_test():
     root = tk.Tk()
     widget = GridFrame(root)
     widget.pack(expand=True, fill="both")
     root.mainloop()
+
+
+if __name__ == "__main__":
+    main_test()
 # </MODULE_BODY>

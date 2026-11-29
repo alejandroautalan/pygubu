@@ -2,7 +2,8 @@ import tkinter as tk
 
 from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.widgets.tkscrollbarhelper import TkScrollbarHelper
-from ._config import nspygubu, _section_containers_tk, GCONTAINER
+
+from ._config import GCONTAINER, _section_containers_tk, nspygubu
 
 
 class TKSBHelperBO(BuilderObject):

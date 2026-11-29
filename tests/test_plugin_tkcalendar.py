@@ -1,9 +1,8 @@
 import unittest
 from unittest.case import SkipTest
 
-import support
-
 import pygubu
+import support
 
 has_tkcalendar = True
 try:

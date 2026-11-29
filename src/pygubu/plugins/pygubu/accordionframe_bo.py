@@ -1,11 +1,13 @@
 import tkinter as tk
+
 from pygubu.api.v1 import (
     BuilderObject,
     register_widget,
 )
 from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
 from pygubu.widgets.accordionframe import AccordionFrame
-from ._config import nspygubu, _section_containers, GCONTAINER
+
+from ._config import GCONTAINER, _section_containers, nspygubu
 
 
 class AccordionFrameBO(TTKFrame):
@@ -39,7 +41,7 @@ class AccordionFrameGroupBO(BuilderObject):
         master = parent.get_child_master()
         gid = self.wmeta.identifier
         self.widget = master.add_group(gid, **args)
-        self.widget._accordion = parent.widget
+        self.widget._accordion = parent.widget  # pylint: disable=protected-access
         return self.widget
 
     def _process_property_value(self, pname, value):
@@ -50,7 +52,7 @@ class AccordionFrameGroupBO(BuilderObject):
     def _set_property(self, target_widget, pname, value):
         if pname in self.properties:
             propvalue = self._process_property_value(pname, value)
-            self.widget._accordion.group_config(
+            self.widget._accordion.group_config(  # pylint: disable=protected-access
                 self.wmeta.identifier, **{pname: propvalue}
             )
         else:

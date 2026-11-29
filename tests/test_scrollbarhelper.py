@@ -1,10 +1,9 @@
 import unittest
 
-import support
-
 import pygubu
 import pygubu.widgets.scrollbarhelper
 import pygubu.widgets.tkscrollbarhelper
+import support
 
 
 class TestScrollbarHelper(unittest.TestCase):

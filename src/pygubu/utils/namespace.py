@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 
-class walkns:
+class walkns:  # pylint:disable=invalid-name
     """Return namespace path as string."""
 
     def __init__(self, node: SimpleNamespace, prefix=None):

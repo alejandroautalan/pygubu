@@ -1,9 +1,9 @@
+# pylint: disable=too-many-lines
+import enum
 import json
 import logging
-import enum
 import tkinter as tk
 from collections import defaultdict, namedtuple
-
 
 __all__ = [
     "BuilderObject",
@@ -43,7 +43,7 @@ WidgetDescription = namedtuple(
 CLASS_MAP = {}
 
 
-class CB_TYPES:
+class CB_TYPES:  # pylint: disable=too-few-public-methods,invalid-name
     """Callback types"""
 
     SIMPLE = "simple"
@@ -64,25 +64,26 @@ class FamilyType(enum.Flag):
     MODIFIER = enum.auto()  # The object is a modifier of another object ?
 
 
-class BuilderObject:
+class BuilderObject:  # pylint: disable=too-many-public-methods
     """Base class for Widgets created with Builder.
 
     children_layout_override: Determine if children need to cancel layout on themselves.
 
-    children_layout_manager: if children_layout_override is True, set this manager to children (used in Designer).
+    children_layout_manager: if children_layout_override is True, set this manager
+        to children (used in Designer).
     """
 
     OPTIONS_STANDARD = tuple()
     OPTIONS_SPECIFIC = tuple()
     OPTIONS_CUSTOM = tuple()
     family = FamilyType.NONE
-    class_ = None
-    container = False
-    container_layout = False
+    class_: type | None = None
+    container: bool = False
+    container_layout: bool = False
     allowed_parents = None
     allowed_children = None
     maxchildren = None
-    children_layout_override = False
+    children_layout_override: bool = False
     children_layout_manager = None
     properties = tuple()
     ro_properties = tuple()
@@ -122,11 +123,9 @@ class BuilderObject:
     @classmethod
     def canbe_parent_of(cls, child_builder, classname):
         allowed = bool(cls.container)
-        if (
-            cls.allowed_children is not None
-            and classname not in cls.allowed_children
-        ):
-            allowed = False
+        if cls.allowed_children is not None:
+            if classname not in cls.allowed_children:
+                allowed = False
 
         if not allowed:
             # Check for new family flag
@@ -135,14 +134,13 @@ class BuilderObject:
             allowed = FamilyType.MODIFIER in child_builder.family
         return allowed
 
+    # pylint: disable=unused-argument
     @classmethod
     def canbe_child_of(cls, parent_builder, classname):
         allowed = True
-        if (
-            cls.allowed_parents is not None
-            and classname not in cls.allowed_parents
-        ):
-            allowed = False
+        if cls.allowed_parents is not None:
+            if classname not in cls.allowed_parents:
+                allowed = False
         return allowed
 
     def __init__(self, builder, wmeta):
@@ -157,7 +155,8 @@ class BuilderObject:
         self.parent_bo = parent
         args = self._get_init_args(extra_init_args)
         master = parent.get_child_master()
-        self.widget = self.class_(master, **args)
+        if self.class_ is not None:
+            self.widget = self.class_(master, **args)
         return self.widget
 
     def _get_init_args(self, extra_init_args: dict = None):
@@ -166,9 +165,7 @@ class BuilderObject:
         args = {}
         for rop in self.ro_properties:
             if rop in self.wmeta.properties:
-                pvalue = self._process_property_value(
-                    rop, self.wmeta.properties[rop]
-                )
+                pvalue = self._process_property_value(rop, self.wmeta.properties[rop])
                 args[rop] = pvalue
         if extra_init_args is not None:
             for key, value in extra_init_args.items():
@@ -180,9 +177,7 @@ class BuilderObject:
         if self._can_set_tcl_widget_name():
             if pname not in args:
                 args[pname] = str(self.wmeta.identifier).lower()
-                logger.debug(
-                    "Setting widget tcl name to: %s", self.wmeta.identifier
-                )
+                logger.debug("Setting widget tcl name to: %s", self.wmeta.identifier)
         return args
 
     def _can_set_tcl_widget_name(self) -> bool:
@@ -195,15 +190,11 @@ class BuilderObject:
         if target is None:
             target = self.widget
         for pname, value in self.wmeta.properties.items():
-            if (
-                pname not in self.ro_properties
-                and pname not in self.command_properties
-            ):
+            if pname not in self.ro_properties and pname not in self.command_properties:
                 self._set_property(target, pname, value)
 
     def configure_children(self, target=None):
         "Aditional configurations after adding all children."
-        pass
 
     def _process_property_value(self, pname, value):
         propvalue = value
@@ -236,7 +227,7 @@ class BuilderObject:
                 propvalue = self._process_property_value(pname, value)
                 logger.debug("setting property %s = %s", pname, propvalue)
                 target_widget.configure(**{pname: propvalue})
-            except Exception as e:
+            except Exception as e:  # pylint: disable=broad-exception-caught
                 msg = "Failed to set property '%s' on class '%s'. Error: %s"
                 logger.error(msg, pname, repr(self.class_), str(e))
                 # logger.exception(e)
@@ -283,9 +274,7 @@ class BuilderObject:
         return override
 
     def is_layout_required(self) -> bool:
-        return (
-            self.layout_required and not self._parent_cancels_children_layout()
-        )
+        return self.layout_required and not self._parent_cancels_children_layout()
 
     def layout(self, target=None, *, forget=False):
         if target is None:
@@ -293,9 +282,7 @@ class BuilderObject:
         if self.is_layout_required():
             # Check manager
             manager = self.wmeta.manager
-            logger.debug(
-                "Applying %s layout to %s", manager, self.wmeta.identifier
-            )
+            logger.debug("Applying %s layout to %s", manager, self.wmeta.identifier)
             properties = self.wmeta.layout_properties
             if manager == "grid":
                 if forget:
@@ -311,7 +298,7 @@ class BuilderObject:
                 target.place(**self.wmeta.layout_properties)
             else:
                 msg = f"Invalid layout manager: {manager}"
-                raise Exception(msg)
+                raise RuntimeError(msg)
 
         # container layout
         if self.container_layout:
@@ -336,7 +323,7 @@ class BuilderObject:
         elif container_manager == "pack":
             target.pack_propagate(propagate)
         elif container_manager is None:
-            raise Exception("Container Manager is none :(")
+            raise RuntimeError("Container Manager is none :(")
 
     def _gridrc_config(self, target):
         """Configure grid row/col properties"""
@@ -380,7 +367,7 @@ class BuilderObject:
         prop = {cmd_pname: callback}
         self.widget.configure(**prop)
 
-    def connect_commands(self, cmd_bag):
+    def connect_commands(self, cmd_bag):  # pylint: disable=too-many-branches
         notconnected = []
         commands = {}
         for cmd_pname in self.command_properties:
@@ -406,16 +393,13 @@ class BuilderObject:
             for cmd_pname, cmd in commands.items():
                 cmd_name = cmd["value"]
                 if hasattr(cmd_bag, cmd_name):
-                    callback = self._create_callback(
-                        cmd, getattr(cmd_bag, cmd_name)
-                    )
+                    callback = self._create_callback(cmd, getattr(cmd_bag, cmd_name))
                     self._connect_command(cmd_pname, callback)
                 else:
                     notconnected.append(cmd_name)
         if notconnected:
             return notconnected
-        else:
-            return None
+        return None
 
     def _connect_binding(self, sequence: str, callback, add):
         self.widget.bind(sequence, callback, add)
@@ -441,8 +425,7 @@ class BuilderObject:
                     notconnected.append(cb_name)
         if notconnected:
             return notconnected
-        else:
-            return None
+        return None
 
     #
     # Code generation methods
@@ -531,6 +514,7 @@ class BuilderObject:
         "Aditional configurations after adding all children."
         return tuple()
 
+    # pylint: disable=too-many-locals
     def code_layout(self, targetid=None, parentid=None):
         if targetid is None:
             targetid = self.code_identifier()
@@ -572,9 +556,7 @@ class BuilderObject:
             )
 
             for type_, num, pname, value in rc_props:
-                pvalue = self._code_process_layout_property(
-                    "grid", pname, value
-                )
+                pvalue = self._code_process_layout_property("grid", pname, value)
                 arg = f"{pname}={pvalue}"
                 if type_ == "row":
                     rowbag[num].append(arg)
@@ -621,12 +603,7 @@ class BuilderObject:
         kwproperties = []
         complex_properties = []
         for pname, value in code_bag.items():
-            if (
-                isinstance(value, str)
-                or isinstance(value, bool)
-                or isinstance(value, int)
-                or isinstance(value, float)
-            ):
+            if isinstance(value, (str, bool, int, float)):
                 kwproperties.append(pname)
             else:
                 complex_properties.append(pname)
@@ -661,9 +638,7 @@ class BuilderObject:
         return propvalue
 
     def _code_set_property(self, targetid, pname, value, code_bag):
-        code_bag[pname] = self._code_process_property_value(
-            targetid, pname, value
-        )
+        code_bag[pname] = self._code_process_property_value(targetid, pname, value)
 
     def _code_set_tkvariable_property(self, pname, value):
         """Create code for tk variable property.
@@ -770,9 +745,7 @@ class BuilderObject:
                 target, bind.handler, CB_TYPES.BIND_EVENT
             )
             add_arg = "+" if bind.add else ""
-            line = self._code_connect_binding(
-                target, bind.sequence, cb_name, add_arg
-            )
+            line = self._code_connect_binding(target, bind.sequence, cb_name, add_arg)
             lines.append(line)
         return lines
 
@@ -849,7 +822,8 @@ class PanedWindowBO(BuilderObject):
         args = self._get_init_args(extra_init_args)
         if "orient" not in args:
             args["orient"] = "vertical"
-        self.widget = self.class_(master, **args)
+        if self.class_ is not None:
+            self.widget = self.class_(master, **args)
         return self.widget
 
 
@@ -867,10 +841,10 @@ class PanedWindowPaneBO(BuilderObject):
         self.widget = parent.get_child_master()
         return self.widget
 
-    def configure(self):
+    def configure(self, target=None):
         pass
 
-    def layout(self):
+    def layout(self, target=None, *, forget=False):
         pass
 
     def add_child(self, bobject):
@@ -907,7 +881,7 @@ class PanedWindowPaneBO(BuilderObject):
 #
 # Base mixin to process Wm options for Tk and toplevel
 #
-class WmMixin:
+class WmMixin:  # pylint: disable=too-few-public-methods
     RESIZABLE = {
         "both": (True, True),
         "horizontally": (True, False),
@@ -1005,7 +979,7 @@ class OptionMenuBaseMixin:
         if values is not None:
             values = values.split(",")
 
-        class _cb_proxy:
+        class _CBProxy:  # pylint: disable=too-few-public-methods
             def __init__(self):
                 super().__init__()
                 self.callback = None
@@ -1014,7 +988,7 @@ class OptionMenuBaseMixin:
                 if self.callback is not None:
                     self.callback(arg1)
 
-        cb_proxy = _cb_proxy()
+        cb_proxy = _CBProxy()
 
         # tk.OptionMenu and ttk.OptionMenu differ on constructor
         # class so, move code to method than can be overriden
@@ -1022,15 +996,16 @@ class OptionMenuBaseMixin:
         self.widget = self._create_option_menu(
             master, variable, value, values, cb_proxy
         )
-        self.widget._cb_proxy = cb_proxy
+        self.widget.cbproxy_ = cb_proxy
         return self.widget
 
+    # pylint: disable=unused-argument
     def _create_option_menu(self, master, variable, value, values, command):
         return self.class_(master, variable, *values, command=command)
 
     def _connect_command(self, cmd_pname, callback):
         if cmd_pname == "command":
-            self.widget._cb_proxy.callback = callback
+            self.widget.cbproxy_.callback = callback
         else:
             super()._connect_command(cmd_pname, callback)
 
@@ -1038,8 +1013,6 @@ class OptionMenuBaseMixin:
     # Code generation methods
     #
     def code_realize(self, boparent, code_identifier=None):
-        import json
-
         if code_identifier is not None:
             self._code_identifier = code_identifier
         lines = []
@@ -1073,7 +1046,7 @@ class OptionMenuBaseMixin:
         if pname in init_args:
             varname = init_args[pname]
         else:
-            str_val = "" if var_value is None else var_value
+            str_val = "''" if var_value is None else var_value
             line = f"__tkvar = tk.StringVar(value={str_val})"
             lines.append(line)
         variable_arg = varname
@@ -1097,6 +1070,7 @@ class OptionMenuBaseMixin:
         lines.append(s)
         return lines
 
+    # pylint: disable=too-many-arguments,too-many-positional-arguments
     def _code_create_optionmenu(
         self,
         identifier,
@@ -1106,7 +1080,10 @@ class OptionMenuBaseMixin:
         variable_arg,
         command_arg,
     ) -> str:
-        return f"{identifier} = {classname}({master}, {variable_arg}, *__values, command={command_arg})"
+        return (
+            f"{identifier} = {classname}({master}, {variable_arg},"
+            f" *__values, command={command_arg})"
+        )
 
     def code_configure(self, targetid=None):
         return []

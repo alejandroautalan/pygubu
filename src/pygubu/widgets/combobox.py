@@ -1,7 +1,8 @@
 import json
 import tkinter as tk
-import tkinter.ttk as ttk
 from collections import OrderedDict
+from contextlib import suppress
+from tkinter import ttk
 
 
 class Combobox(ttk.Combobox):
@@ -41,6 +42,7 @@ class Combobox(ttk.Combobox):
         if var is None:
             return
 
+        # pylint:disable=unused-argument
         def on_keyvar_changed(varname, elementname, mode):
             nvalue = self._keyvar.get()
             if nvalue in self._choices:
@@ -57,8 +59,11 @@ class Combobox(ttk.Combobox):
         if var is None or keyvar is None:
             return
 
+        # pylint:disable=unused-argument
         def on_txtvar_changed(varname, elementname, mode):
-            ckey = self.current()
+            ckey = None
+            with suppress(tk.TclError):
+                ckey = self.current()  # python 3.10 issue?
             if ckey is not None:
                 self._keyvar.set(ckey)
 
@@ -137,7 +142,7 @@ class Combobox(ttk.Combobox):
                 obj = json.loads(values)
             except ValueError:
                 obj = values
-            if isinstance(obj, type([])):
+            if isinstance(obj, list):
                 choices = obj
             else:
                 choices = obj.split()
@@ -146,7 +151,7 @@ class Combobox(ttk.Combobox):
     def __choices2tkvalues(self, choices):
         """choices: iterable of key, value pairs"""
         values = []
-        for k, v in choices:
+        for _k, v in choices:
             values.append(v)
         return values
 
@@ -156,19 +161,21 @@ class Combobox(ttk.Combobox):
 
     @choices.setter
     def choices(self, values):
-        values = self.__obj2choices(values)
+        cvalues = self.__obj2choices(values)
         self._choices.clear()
-        for idx, v in enumerate(values):
+        for _idx, v in enumerate(cvalues):
             key = value = v
             if not isinstance(v, str) and len(v) == 2:
                 key, value = v
             self._choices[key] = value
 
-    def current(self, key=None):
+    def current(self, key=None):  # pylint:disable=arguments-renamed
         """Get the index of the current selection.
         If key is given, return the index of the key.
         """
-        idx = super().current(None)
+        idx = -2
+        with suppress(tk.TclError):
+            idx = super().current(None)  # python 3.10 issue?
         index = -1
         ckey = None
         # find the key of the current selection,
@@ -177,7 +184,7 @@ class Combobox(ttk.Combobox):
             if key is None and idx == i:
                 ckey = k
                 break
-            elif key == k:
+            if key == k:
                 index = i
                 break
         if key is None:
@@ -185,7 +192,7 @@ class Combobox(ttk.Combobox):
             return ckey
         return super().current(index)
 
-    def set(self, key):
+    def set(self, key):  # pylint:disable=arguments-renamed
         value = self._choices[key]
         return super().set(value)
 
@@ -193,8 +200,7 @@ class Combobox(ttk.Combobox):
         return self.current()
 
 
-if __name__ == "__main__":
-
+def main_test():
     def show_selection(event):
         cbox = event.widget
         print("values:", cbox.cget("values"))
@@ -245,3 +251,7 @@ if __name__ == "__main__":
     root.rowconfigure(0, weight=1)
     root.columnconfigure(0, weight=1)
     root.mainloop()
+
+
+if __name__ == "__main__":
+    main_test()

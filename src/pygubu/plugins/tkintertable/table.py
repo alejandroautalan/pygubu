@@ -1,12 +1,14 @@
 import tkinter as tk
-from pygubu.i18n import _
+
+from tkintertable import TableCanvas  # pylint:disable=import-error
+
 from pygubu.api.v1 import (
     BuilderObject,
-    register_widget,
     register_custom_property,
+    register_widget,
 )
 from pygubu.utils.font import tkfontstr_to_tuple
-from tkintertable import TableCanvas
+
 from ..tkintertable import _designer_tab_label, _plugin_uid
 
 
@@ -81,7 +83,7 @@ class TableCanvasBuilder(BuilderObject):
         return super()._code_process_property_value(targetid, pname, pvalue)
 
 
-_builder_uid = f"{_plugin_uid}.TableCanvas"
+_builder_uid = f"{_plugin_uid}.TableCanvas"  # pylint:disable=invalid-name
 register_widget(
     _builder_uid,
     TableCanvasBuilder,

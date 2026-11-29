@@ -1,10 +1,10 @@
 import importlib
-from pygubu.i18n import _
+
 from pygubu.api.v1 import BuilderLoaderPlugin
+from pygubu.i18n import _
 
-
-_designer_tab_label = _("tksheet")
-_plugin_uid = "tksheet"
+_designer_tab_label = _("tksheet")  # pylint:disable=invalid-name
+_plugin_uid = "tksheet"  # pylint:disable=invalid-name
 
 
 class TksheetLoader(BuilderLoaderPlugin):

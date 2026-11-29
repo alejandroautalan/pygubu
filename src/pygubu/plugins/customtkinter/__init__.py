@@ -1,8 +1,8 @@
 import importlib
-from typing import List
-from pygubu.i18n import _
-from pygubu.api.v1 import IPluginBase, IBuilderLoaderPlugin, IDesignerPlugin
-from ._config import namespace, nsctk
+
+from pygubu.api.v1 import IBuilderLoaderPlugin, IDesignerPlugin, IPluginBase
+
+from ._config import nsctk
 
 
 class CTkBuilderLoader(IBuilderLoaderPlugin, IPluginBase):
@@ -29,9 +29,7 @@ class CTkBuilderLoader(IBuilderLoaderPlugin, IPluginBase):
             nsctk.CTkScrollableFrame,
         ),
         "pygubu.plugins.customtkinter.tabview": (nsctk.CTkTabview,),
-        "pygubu.plugins.customtkinter.scrollableframe": (
-            nsctk.CTkScrollableFrame,
-        ),
+        "pygubu.plugins.customtkinter.scrollableframe": (nsctk.CTkScrollableFrame,),
     }
 
     @classmethod
@@ -60,8 +58,9 @@ class CTkBuilderLoader(IBuilderLoaderPlugin, IPluginBase):
     def can_load(self, identifier: str) -> bool:
         return identifier.startswith("customtkinter.")
 
-    def get_designer_plugin(self):
+    def get_designer_plugin(self) -> IDesignerPlugin | None:
         """Load class that implements IDesignerPlugin"""
+        # pylint: disable=import-outside-toplevel
         from .designer.designerplugin import CTkDesignerPlugin
 
         return CTkDesignerPlugin()

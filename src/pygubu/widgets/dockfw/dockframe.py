@@ -1,17 +1,16 @@
-import tkinter as tk
-import tkinter.ttk as ttk
 import logging
+import tkinter as tk
+from tkinter import ttk
 
 from pygubu.widgets.dockfw.dockwidget import (
-    DockWidgetBase,
     DockPane,
     DockWidget,
+    DockWidgetBase,
 )
 from pygubu.widgets.dockfw.framework import (
     DockingFramework,
     IDockFrame,
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -93,9 +92,7 @@ class DockFrame(DockWidgetBase, IDockFrame):
         widget = DockWidget(self, maindock=self, **widget_kw)
         return widget
 
-    def _add_widget_to_group(
-        self, tgroup, swidget: DockWidget, position=tk.END
-    ):
+    def _add_widget_to_group(self, tgroup, swidget: DockWidget, position=tk.END):
         nb: ttk.Notebook = tgroup.noteb
         nb.insert(
             position,
@@ -147,28 +144,23 @@ class DockFrame(DockWidgetBase, IDockFrame):
                 else:
                     logger.debug("No need to move")
             else:
-                self._move_into_pane_side_complex(
-                    swidget, tpane, side, position
-                )
+                self._move_into_pane_side_complex(swidget, tpane, side, position)
         else:
             if side in simple_sides:
                 self._add_widget_to_pane(tpane, swidget, position=position)
             else:
-                self._move_into_pane_side_complex(
-                    swidget, tpane, side, position
-                )
+                self._move_into_pane_side_complex(swidget, tpane, side, position)
         self._clear_notebook(noteb)
         self._clear_pane(pane)
         self._emit_layout_changed()
 
+    # pylint: disable=unused-argument
     def _move_into_pane_side_complex(self, swidget, tpane, side, position=None):
         move_to_new_pane = True
         # check if parent pane is in sync
         parent_pane = tpane.parent_pane
         if parent_pane:
-            in_sync = side in (
-                "ns" if parent_pane.orient == tk.VERTICAL else "we"
-            )
+            in_sync = side in ("ns" if parent_pane.orient == tk.VERTICAL else "we")
             if in_sync:
                 logger.debug("Parent pane in sync, adding into parent.")
                 index = self._get_position_in_pane(tpane)
@@ -186,9 +178,7 @@ class DockFrame(DockWidgetBase, IDockFrame):
     def _move_to_new_pane(self, swidget: DockWidget, tpane: DockPane, side):
         """Move DockWidget 'swidget' to a new pane inside target pane 'tpane'."""
         logger.debug("Move to new pane.")
-        new_orient = (
-            tk.HORIZONTAL if tpane.orient == tk.VERTICAL else tk.VERTICAL
-        )
+        new_orient = tk.HORIZONTAL if tpane.orient == tk.VERTICAL else tk.VERTICAL
         main_pane = tpane == self._main_pane
         new_pane = self.new_pane(main_pane=main_pane, orient=new_orient)
         parent_pane = tpane.parent_pane
@@ -199,9 +189,7 @@ class DockFrame(DockWidgetBase, IDockFrame):
         self._add_widget_to_pane(new_pane, swidget, position=new_pos)
         self._raise_panes(new_pane)
 
-    def _move_to_widget_side(
-        self, swidget: DockWidget, twidget: DockWidget, side
-    ):
+    def _move_to_widget_side(self, swidget: DockWidget, twidget: DockWidget, side):
         """Move 'swidget' to one side of 'twidget'."""
         logger.debug("Move to widget side: %s", side)
         if swidget == twidget:
@@ -219,9 +207,7 @@ class DockFrame(DockWidgetBase, IDockFrame):
                 index = tk.END if index >= tpane.count else index
             self._move_into_pane_side(swidget, tpane, side, position=index)
         else:
-            new_orient = (
-                tk.HORIZONTAL if tpane.orient == tk.VERTICAL else tk.VERTICAL
-            )
+            new_orient = tk.HORIZONTAL if tpane.orient == tk.VERTICAL else tk.VERTICAL
             self._replace_widget_with_pane(twidget, new_orient)
             self._move_into_pane_side(swidget, twidget.parent_pane, side)
 
@@ -284,13 +270,9 @@ class DockFrame(DockWidgetBase, IDockFrame):
                     "Pane can be simplified, try moving content to parent pane."
                 )
             else:
-                logger.debug(
-                    "Pane orients differ: %s %s", parent.orient, pane.orient
-                )
+                logger.debug("Pane orients differ: %s %s", parent.orient, pane.orient)
                 if pane.count == 1:
-                    logger.debug(
-                        "Pane can be simplified, pane has only one child."
-                    )
+                    logger.debug("Pane can be simplified, pane has only one child.")
                     widget = pane.nametowidget(pane.panedw.panes()[0])
                     if isinstance(widget, ttk.Notebook):
                         tabs = widget.tabs()
@@ -306,9 +288,7 @@ class DockFrame(DockWidgetBase, IDockFrame):
                     if isinstance(widget, DockPane):
                         self._add_pane_to_pane(parent, widget, position=pos)
                     else:
-                        self._move_into_pane_side(
-                            widget, parent, side, position=pos
-                        )
+                        self._move_into_pane_side(widget, parent, side, position=pos)
 
     def save_layout(self):
         """Return a dictionary with information of current layout."""

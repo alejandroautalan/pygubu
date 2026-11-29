@@ -31,7 +31,7 @@ class AutocompleteBaseBO(BuilderObject):
         return super()._code_process_property_value(targetid, pname, value)
 
 
-class CallbakInitArgMixin:
+class CallbakInitArgMixin:  # pylint:disable=too-few-public-methods
     """Some widgtes of the ttkwidget set, have a callback argument in the
     constructor and the widget does not allow to use configure method
     to modify it.
@@ -41,7 +41,7 @@ class CallbakInitArgMixin:
     def _get_init_args(self, extra_init_args: dict = None):
         args = super()._get_init_args(extra_init_args)
 
-        class CBProxy:
+        class CBProxy:  # pylint:disable=too-few-public-methods
             def __init__(self):
                 self.real_cb = None
 
@@ -73,5 +73,4 @@ class CallbakInitArgMixin:
     def _code_connect_command(self, cmd_pname, cmd, cbname):
         if cmd_pname == "callback":
             return []
-        else:
-            return super()._code_connect_command(cmd_pname, cmd, cbname)
+        return super()._code_connect_command(cmd_pname, cmd, cbname)

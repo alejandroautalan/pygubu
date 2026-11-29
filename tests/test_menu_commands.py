@@ -1,9 +1,8 @@
 import os
 import unittest
 
-import support
-
 import pygubu
+import support
 
 
 class TestMenu(unittest.TestCase):

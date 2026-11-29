@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import Optional, Any, List
-from urllib.parse import urlparse
-from functools import reduce
 from enum import Enum, auto
+from functools import reduce
+from typing import Any
+from urllib.parse import urlparse
 
 
 class ResourceError(Exception): ...  # noqa: E701
@@ -12,7 +12,7 @@ class ResourceValue(Enum):
     UNDEFINED = auto()
 
 
-class ResouceDefinition:
+class ResouceDefinition:  # pylint: disable=too-few-public-methods
     def __init__(self, uid: str, meta: dict = None):
         self.uid = uid
         self.meta = {} if meta is None else meta
@@ -24,9 +24,9 @@ class ResouceDefinition:
 class IDataPool(ABC):
     """A generic pool of data."""
 
-    def add_definition(self, rdef: ResouceDefinition):
+    # pylint: disable=unused-argument
+    def add_definition(self, definition: ResouceDefinition):
         """Add a resouce definition to the pool."""
-        ...
 
     @abstractmethod
     def get_resource(
@@ -38,7 +38,6 @@ class IDataPool(ABC):
         If uri is invalid, must return ResourceError
         For any other error must return ResourceError
         """
-        ...
 
     def get_uri_path(self, uri: str) -> str:
         try:
@@ -62,9 +61,7 @@ class DictDataPool(IDataPool):
 
     def deep_get(self, dictionary, keys, default):
         return reduce(
-            lambda d, key: (
-                d.get(key, default) if isinstance(d, dict) else default
-            ),
+            lambda d, key: (d.get(key, default) if isinstance(d, dict) else default),
             keys.split("/"),
             dictionary,
         )
@@ -85,14 +82,12 @@ class ChainedResoucePool(IDataPool):
         for rpool in self.chain:
             value = rpool.get_resource(uri, **kw)
             is_undefined = (
-                isinstance(value, ResourceValue)
-                and value == ResourceValue.UNDEFINED
+                isinstance(value, ResourceValue) and value == ResourceValue.UNDEFINED
             )
             if not is_undefined:
                 break
         is_undefined = (
-            isinstance(value, ResourceValue)
-            and value == ResourceValue.UNDEFINED
+            isinstance(value, ResourceValue) and value == ResourceValue.UNDEFINED
         )
         if is_undefined:
             value = default_value
@@ -118,8 +113,7 @@ class PygubuResourcePool(IDataPool):
         if uid in self._definitions:
             value = self.create_value(uid)
         is_undefined = (
-            isinstance(value, ResourceValue)
-            and value == ResourceValue.UNDEFINED
+            isinstance(value, ResourceValue) and value == ResourceValue.UNDEFINED
         )
         if is_undefined:
             value = default_value
@@ -134,30 +128,31 @@ class PygubuResourcePool(IDataPool):
         def_uri = rdef.meta["uri"]
         if def_uri == "pygubu://text":
             return self.create_text(rdef)
+        return ResourceValue.UNDEFINED
 
     def create_text(self, definition: ResouceDefinition):
         return definition.meta["text"]
 
 
 if __name__ == "__main__":
-    data = {"value_a": 185, "lists": {"dogs": [10, 20, 30]}}
-    pool = DictDataPool(data)
+    test_data = {"value_a": 185, "lists": {"dogs": [10, 20, 30]}}
+    test_pool = DictDataPool(test_data)
     rlist = [
         "res://value_a",
         "res://lists/dogs",
         "something",
         "res://lists/dogs//failed",
     ]
-    for uri in rlist:
+    for uri_item in rlist:
         try:
-            res = pool.get_resource(uri)
+            res = test_pool.get_resource(uri_item)
             print(res)
         except ResourceError:
-            print("Invalid uri error:", uri)
+            print("Invalid uri error:", uri_item)
 
     print("Chained test:")
-    data1 = dict(dog_age=5)
-    data2 = dict(dog_age=10, dog_name="generic dog")
+    data1 = {"dog_age": 5}
+    data2 = {"dog_age": 10, "dog_name": "generic dog"}
     pool_a = DictDataPool(data1)
     pool_b = DictDataPool(data2)
     pool_chain = ChainedResoucePool([pool_a, pool_b])
@@ -167,34 +162,34 @@ if __name__ == "__main__":
         "res://dog_failed",
         "ftp//invalid_uri",
     ]
-    for uri in rlist:
+    for uri_item in rlist:
         try:
-            res = pool_chain.get_resource(uri)
+            res = pool_chain.get_resource(uri_item)
             print(res)
         except ResourceError:
-            print("Invalid uri error:", uri)
+            print("Invalid uri error:", uri_item)
     print("Test default value:")
-    uri = "res://dog_not_exist"
-    value = pool_chain.get_resource(uri, default_value=None)
-    print(f"Value for {uri} -> {value}")
+    uri_test = "res://dog_not_exist"
+    rvalue = pool_chain.get_resource(uri_test, default_value=None)
+    print(f"Value for {uri_test} -> {rvalue}")
 
     print("Test pygubu resource pool:\n")
     res_def = [
         ResouceDefinition(
             "string1",
-            meta=dict(
-                uri="pygubu://text",
-                i18n_translatable=True,
-                i18n_context="Main window",
-                i18n_comment="Es un boton grande",
-                text="simple button",
-            ),
+            meta={
+                "uri": "pygubu://text",
+                "i18n_translatable": True,
+                "i18n_context": "Main window",
+                "i18n_comment": "Es un boton grande",
+                "text": "simple button",
+            },
         )
     ]
-    pool = PygubuResourcePool()
-    for rdef in res_def:
-        pool.add(rdef)
+    test_pool = PygubuResourcePool()
+    for ritem in res_def:
+        test_pool.add_definition(ritem)
 
-    uri = "res://string1"
-    value = pool.get_resource(uri)
-    print(f"Value for {uri} is {value}")
+    uri_test = "res://string1"
+    rvalue = test_pool.get_resource(uri_test)
+    print(f"Value for {uri_test} is {rvalue}")

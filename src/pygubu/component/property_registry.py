@@ -1,9 +1,6 @@
-import os
 import logging
-
-from typing import Optional, List
+import os
 from abc import ABC, abstractmethod
-
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +24,7 @@ class IPropertyRegistry(ABC):
     @abstractmethod
     def iter_names(self): ...
 
+    # pylint: disable=redefined-builtin
     @abstractmethod
     def register_custom(
         self,
@@ -53,6 +51,7 @@ class PropertyRegistryDummy(IPropertyRegistry):
     def iter_names(self):
         return None
 
+    # pylint: disable=redefined-builtin
     def register_custom(
         self,
         builder_uid: str,
@@ -64,9 +63,8 @@ class PropertyRegistryDummy(IPropertyRegistry):
     ):
         return None
 
-    def copy_to_builder(
-        self, from_builder_id: str, pname: str, to_builder_id: str
-    ):
+    # pylint: disable=unused-argument
+    def copy_to_builder(self, from_builder_id: str, pname: str, to_builder_id: str):
         return None
 
 
@@ -99,6 +97,7 @@ class PropertyRegistryBase(IPropertyRegistry):
         else:
             self._add_new(name, description)
 
+    # pylint: disable=redefined-builtin
     def register_custom(
         self,
         builder_uid: str,
@@ -124,9 +123,7 @@ class PropertyRegistryBase(IPropertyRegistry):
             description[builder_uid]["help"] = help
         self.register(prop_name, description)
 
-    def copy_to_builder(
-        self, from_builder_id: str, pname: str, to_builder_id: str
-    ):
+    def copy_to_builder(self, from_builder_id: str, pname: str, to_builder_id: str):
         """Copy property definition from one builder to another."""
         if pname not in self.properties:
             raise RuntimeError(f"Property {pname} not registered.")
@@ -135,9 +132,7 @@ class PropertyRegistryBase(IPropertyRegistry):
             new_definition = {to_builder_id: from_definition.copy()}
             self._update_existent(pname, new_definition)
         else:
-            logger.info(
-                "Builder %s has no definition for %s.", from_builder_id, pname
-            )
+            logger.info("Builder %s has no definition for %s.", from_builder_id, pname)
 
     def find_definition_for(self, pname: str, builder_uid: str) -> dict:
         """Search for specific definition of pname added by builder_uid."""
@@ -161,8 +156,10 @@ class PropertyRegistryBase(IPropertyRegistry):
         return specific
 
 
+PropertyRegistry = PropertyRegistryDummy()  # pylint: disable=invalid-name
+
 if "PYGUBU_DESIGNER_RUNNING" in os.environ:
-    from blinker import Signal
+    from blinker import Signal  # pylint: disable=import-error
 
     class PropertyRegistryWithSignals(PropertyRegistryBase):
         on_property_new = Signal()
@@ -178,7 +175,4 @@ if "PYGUBU_DESIGNER_RUNNING" in os.environ:
             if self.on_property_update.receivers:
                 self.on_property_update.send(name=name, description=description)
 
-    PropertyRegistry = PropertyRegistryWithSignals()
-
-else:
-    PropertyRegistry = PropertyRegistryDummy()
+    PropertyRegistry = PropertyRegistryWithSignals()  # pylint: disable=invalid-name

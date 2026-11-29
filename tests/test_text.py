@@ -1,9 +1,8 @@
 import tkinter as tk
 import unittest
 
-import support
-
 import pygubu
+import support
 
 
 class TestText(unittest.TestCase):

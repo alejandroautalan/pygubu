@@ -1,7 +1,5 @@
-import os
-from typing import List
 from pygubu.api.v1 import BuilderLoaderPlugin
-from pygubu.i18n import _
+
 from ._config import nspygubu
 
 
@@ -45,9 +43,7 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
             nspygubu.forms.pygubuwidget.FontInput,
             nspygubu.forms.pygubuwidget.ColorInput,
         ),
-        "pygubu.plugins.pygubu.forms.tkwidget_bo": (
-            nspygubu.forms.tkwidget.Text,
-        ),
+        "pygubu.plugins.pygubu.forms.tkwidget_bo": (nspygubu.forms.tkwidget.Text,),
         "pygubu.plugins.pygubu.forms.ttkwidget_bo": (
             nspygubu.forms.ttkwidget.FrameFormBuilder,
             nspygubu.forms.ttkwidget.Label,
@@ -57,9 +53,7 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
             nspygubu.forms.ttkwidget.Checkbutton,
         ),
         "pygubu.plugins.pygubu.gridframebo": (nspygubu.widgets.GridFrame,),
-        "pygubu.plugins.pygubu.hideableframe_bo": (
-            nspygubu.widgets.hideableframe,
-        ),
+        "pygubu.plugins.pygubu.hideableframe_bo": (nspygubu.widgets.hideableframe,),
         "pygubu.plugins.pygubu.packframebo": (nspygubu.widgets.PackFrame,),
         "pygubu.plugins.pygubu.pathchooserinput_bo": (
             nspygubu.builder_old.pathchooserinput,
@@ -111,13 +105,14 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
         return None
 
     def can_load(self, identifier: str) -> bool:
-        for module, builders in self.module_map.items():
+        for builders in self.module_map.values():
             if identifier in builders:
                 return True
         return False
 
     def get_designer_plugin(self):
         """Load class that implements IDesignerPlugin"""
+        # pylint: disable=import-outside-toplevel
         from .designer.designerplugin import PygubuDesignerPlugin
 
         return PygubuDesignerPlugin()

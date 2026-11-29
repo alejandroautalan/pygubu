@@ -1,10 +1,10 @@
 import importlib
-from typing import List
-from pygubu.i18n import _
-from pygubu.api.v1 import BuilderLoaderPlugin
 
-_designer_tab_label = _("ttkwidgets")
-_plugin_uid = "ttkwidgets"
+from pygubu.api.v1 import BuilderLoaderPlugin
+from pygubu.i18n import _
+
+_designer_tab_label = _("ttkwidgets")  # pylint:disable=invalid-name
+_plugin_uid = "ttkwidgets"  # pylint:disable=invalid-name
 
 
 class TtkWidgetsLoader(BuilderLoaderPlugin):
@@ -13,9 +13,7 @@ class TtkWidgetsLoader(BuilderLoaderPlugin):
         "pygubu.plugins.ttkwidgets.checkboxtreeview": (
             f"{_plugin_uid}.CheckboxTreeview",
         ),
-        "pygubu.plugins.ttkwidgets.itemscanvas": (
-            f"{_plugin_uid}.ItemsCanvas",
-        ),
+        "pygubu.plugins.ttkwidgets.itemscanvas": (f"{_plugin_uid}.ItemsCanvas",),
         "pygubu.plugins.ttkwidgets.linklabel": (f"{_plugin_uid}.LinkLabel",),
         "pygubu.plugins.ttkwidgets.scaleentry": (f"{_plugin_uid}.ScaleEntry",),
         "pygubu.plugins.ttkwidgets.scrolledlistbox": (

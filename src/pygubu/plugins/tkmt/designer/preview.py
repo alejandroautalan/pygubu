@@ -1,12 +1,16 @@
 import tkinter as tk
-import tkinter.ttk as ttk
+from tkinter import ttk
+
+# pylint:disable=import-error
+from TKinterModernThemes.WidgetFrame import WidgetFrame
+
 import pygubu.plugins.tkmt.widgets as tkmt_builders
 
-from TKinterModernThemes.WidgetFrame import WidgetFrame
 from ..base import tkmt_to_tkwidget
 
 
 class ThemedTkFramePreview(ttk.Frame):
+    # pylint: disable=too-many-arguments,too-many-positional-arguments,unused-argument
     def __init__(
         self,
         master,
@@ -34,9 +38,7 @@ class PreviewBaseMixin:
         return self.tkmt_widget
 
 
-class ThemedTKinterFramePreviewBO(
-    PreviewBaseMixin, tkmt_builders.ThemedTKinterFrameBO
-):
+class ThemedTKinterFramePreviewBO(PreviewBaseMixin, tkmt_builders.ThemedTKinterFrameBO):
     class_ = ThemedTkFramePreview
     layout_required = True
     pos_args = (
@@ -49,16 +51,13 @@ class ThemedTKinterFramePreviewBO(
         return {"master": master, "title": self.wmeta.identifier}
 
 
-class FramePreviewBO(PreviewBaseMixin, tkmt_builders.FrameBO):
-    ...
+class FramePreviewBO(PreviewBaseMixin, tkmt_builders.FrameBO): ...
 
 
-class LabelFramePreviewBO(PreviewBaseMixin, tkmt_builders.LabelFrameBO):
-    ...
+class LabelFramePreviewBO(PreviewBaseMixin, tkmt_builders.LabelFrameBO): ...
 
 
-class NotebookPreviewBO(PreviewBaseMixin, tkmt_builders.NotebookBO):
-    ...
+class NotebookPreviewBO(PreviewBaseMixin, tkmt_builders.NotebookBO): ...
 
 
 class NotebookTabPreviewBO(PreviewBaseMixin, tkmt_builders.NotebookTabBO):
@@ -69,15 +68,10 @@ class NotebookTabPreviewBO(PreviewBaseMixin, tkmt_builders.NotebookTabBO):
         super().configure_children(self.tkmt_widget)
 
 
-class PanedWindowPreviewBO(PreviewBaseMixin, tkmt_builders.PanedWindowBO):
-    ...
+class PanedWindowPreviewBO(PreviewBaseMixin, tkmt_builders.PanedWindowBO): ...
 
 
-class PanedWindowPanePreviewBO(
-    PreviewBaseMixin, tkmt_builders.PanedWindowPaneBO
-):
-    ...
+class PanedWindowPanePreviewBO(PreviewBaseMixin, tkmt_builders.PanedWindowPaneBO): ...
 
 
-class FrameNextColPreviewBO(PreviewBaseMixin, tkmt_builders.FrameNextColBO):
-    ...
+class FrameNextColPreviewBO(PreviewBaseMixin, tkmt_builders.FrameNextColBO): ...

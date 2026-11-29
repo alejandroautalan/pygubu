@@ -1,3 +1,4 @@
+# pylint: disable=import-error,invalid-name
 """
 Documentation, License etc.
 
@@ -5,13 +6,14 @@ Documentation, License etc.
 """
 
 import tkinter as tk
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.tk.tkstdwidgets import TKFrame
-from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+
 import awesometkinter as atk
 
-from ..awesometkinter import _plugin_uid, _designer_tabs
+from pygubu.api.v1 import register_widget
+from pygubu.plugins.tk.tkstdwidgets import TKFrame
+from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+
+from ..awesometkinter import _designer_tabs, _plugin_uid
 
 
 class Frame3dBO(TTKFrame):

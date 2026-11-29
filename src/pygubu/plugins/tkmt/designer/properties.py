@@ -1,7 +1,7 @@
 from pygubu.api.v1 import register_custom_property
-from pygubu.plugins.tkmt import _designer_tab_label, _plugin_uid
+from pygubu.plugins.tkmt import _plugin_uid
 
-_builder_uid = f"{_plugin_uid}.*"
+_builder_uid = f"{_plugin_uid}.*"  # pylint:disable=invalid-name
 
 tkmt_properties = {
     "args": {
@@ -18,8 +18,10 @@ tkmt_properties = {
     },
     "columnwidths": {  # Treeview
         "editor": "json_entry",
-        "help": ("Width of each column, should be same size as columnnames." 
-                 + " In designer, a json list of ints"),
+        "help": (
+            "Width of each column, should be same size as columnnames."
+            + " In designer, a json list of ints"
+        ),
         "json_type": list,
         "json_item_type": int,
     },
@@ -166,8 +168,8 @@ In designer, use a resource URI here, example:  res://my_treeview_data""",
     ],
 }
 
-for prop in tkmt_properties:
-    definitions = tkmt_properties[prop]
+for prop, prop_spec in tkmt_properties.items():
+    definitions = prop_spec
     if isinstance(definitions, dict):
         definitions = [definitions]
     for definition in definitions:

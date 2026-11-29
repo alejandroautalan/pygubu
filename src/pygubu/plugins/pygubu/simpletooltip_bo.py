@@ -2,9 +2,10 @@ from pygubu.api.v1 import (
     BuilderObject,
     register_widget,
 )
-from pygubu.widgets.simpletooltip import Tooltip, Tooltipttk
 from pygubu.component.builderobject import FamilyType
-from ._config import nspygubu, _section_widgets, GDISPLAY
+from pygubu.widgets.simpletooltip import Tooltip, Tooltipttk
+
+from ._config import GDISPLAY, _section_widgets, nspygubu
 
 
 class TooltipBaseBO(BuilderObject):
@@ -14,7 +15,8 @@ class TooltipBaseBO(BuilderObject):
 
     def realize(self, parent, extra_init_args: dict = None):
         self.widget = parent.get_child_master()
-        self.widget.simple_tooltip = self.class_(self.widget)
+        if self.class_ is not None:
+            self.widget.simple_tooltip = self.class_(self.widget)
         return self.widget
 
     def _set_property(self, target_widget, pname, value):

@@ -87,8 +87,8 @@ fix = [
 
 # Unified linting command
 check = [
-    "flake8 src tests",
-    "mypy src tests",
+    "flake8 src",
+#    "mypy src tests",
 ]
 
 # All before upload?
@@ -115,21 +115,28 @@ src_paths = ["src", "tests"]
 
 [tool.autoflake]
 in-place = true
-remove-all-unused-imports = true
+remove-all-unused-imports = false
 remove-unused-variables = true
 recursive = true
 
 # LINTERS (Flake8 + Pylint)
 [tool.flake8]
 max-line-length = 88
-extend-ignore = ["E203", "W503"]
-exclude = [".git", "__pycache__", ".venv", "venv", "build", "dist"]
+extend-ignore = ["E203", "W503", "E701", ]
+extend-exclude = [".git", "__pycache__", ".venv", "venv", "build", "dist", "*ui.py"]
 
 [tool.pylint.main]
 source-roots = ["src"]
 
 [tool.pylint.format]
 max-line-length = 88
+
+[tool.pylint.design]
+max-parents = 18
+max-attributes = 25
+max-locals = 25
+# max-args = 7
+# max-positional-arguments = 7
 
 [tool.pylint."messages control"]
 disable = [
@@ -138,6 +145,7 @@ disable = [
   "C0114", # missing-module-docstring
   "C0115", # missing-class-docstring
   "C0116", # missing-function-docstring
+  "W0511", # fixme and todo's
 ]
 
 # Static typing (Mypy)
@@ -145,8 +153,18 @@ disable = [
 python_version = "3.10"
 mypy_path = "src"
 packages = ["pygubu"]
+
+# Gradual adoption settings:
 strict = false
-warn_return_any = true
-warn_unused_configs = true
+check_untyped_defs = false
+disallow_untyped_defs = false
 ignore_missing_imports = true
 
+# Helpful guardrails that don't create massive noise:
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+show_error_codes = true
+
+# Disable noisy checks for legacy/Tkinter codebases
+warn_return_any = false

@@ -7,16 +7,14 @@ A container that arranges its child widgets in a grid.
 
 UI source file: gridframe.ui
 """
+
 import tkinter as tk
-import tkinter.ttk as ttk
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-    register_custom_property,
-)
+
+from pygubu.api.v1 import register_widget
 from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
 from pygubu.widgets.gridframe import GridFrame
-from ._config import nspygubu, _section_containers, GCONTAINER
+
+from ._config import GCONTAINER, _section_containers, nspygubu
 
 #
 # Builder definition section

@@ -1,9 +1,8 @@
 import unittest
 from tkinter import ttk
 
-import support
-
 import pygubu
+import support
 
 
 class TestNotebook(unittest.TestCase):

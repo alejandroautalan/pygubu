@@ -1,16 +1,15 @@
-from pygubu.api.v1 import register_widget
-from pygubu.i18n import _
-from pygubu.plugins.tk.tkstdwidgets import TKToplevel as TKToplevelBO
-from pygubu.plugins.tk.tkstdwidgets import TKRootBO
-from customtkinter import (
+from customtkinter import (  # pylint:disable=import-error
     CTk,
     CTkToplevel,
     set_appearance_mode,
     set_default_color_theme,
 )
 
-from ._config import _designer_tabs, nsctk, GROOT
-from .ctkbase import CTkBaseMixin
+from pygubu.api.v1 import register_widget
+from pygubu.plugins.tk.tkstdwidgets import TKRootBO
+from pygubu.plugins.tk.tkstdwidgets import TKToplevel as TKToplevelBO
+
+from ._config import GROOT, _designer_tabs, nsctk
 
 
 class CTkBO(TKRootBO):
@@ -57,7 +56,7 @@ class CTkBO(TKRootBO):
             if value:
                 set_default_color_theme(value)
         else:
-            return super()._set_property(target_widget, pname, value)
+            super()._set_property(target_widget, pname, value)
 
     #
     # Code generation methods

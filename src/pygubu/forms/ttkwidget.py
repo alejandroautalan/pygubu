@@ -1,11 +1,12 @@
-import tkinter.ttk as ttk
+from tkinter import ttk
+
 from pygubu.utils.widget import HideableMixin
-from .builder import FormBuilder
-from .widget import FieldWidget, WidgetInfo, FormInfo
+
 from .tkwidget import TkFormBuilder, TkVarBasedWidget, TkWidgetViewManager
+from .widget import WidgetInfo
 
 
-class FrameFormBuilder(TkFormBuilder, ttk.Frame): ...  # noqa: E701
+class FrameFormBuilder(TkFormBuilder, ttk.Frame): ...
 
 
 class TtkWidgetViewManager(TkWidgetViewManager):
@@ -54,9 +55,6 @@ class LabelWidgetInfo(WidgetInfo, HideableMixin, ttk.Label):
     """Used to display help and errors messages for the associated form field."""
 
     view_manager = TtkWidgetInfoViewManager()
-
-    def __init__(self, *args, **kw):
-        super().__init__(*args, **kw)
 
     def show_error(self, error):
         self.hidden = False

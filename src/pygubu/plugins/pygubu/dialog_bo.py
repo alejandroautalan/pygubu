@@ -1,7 +1,8 @@
 from pygubu.api.v1 import register_widget
 from pygubu.plugins.tk.tkstdwidgets import TKToplevel
 from pygubu.widgets.dialog import Dialog
-from ._config import nspygubu, _section_containers, GROOT
+
+from ._config import GROOT, _section_containers, nspygubu
 
 
 class DialogBO(TKToplevel):

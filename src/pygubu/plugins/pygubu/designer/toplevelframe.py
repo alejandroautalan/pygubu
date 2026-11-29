@@ -1,12 +1,10 @@
 import tkinter as tk
 
-from pygubu.api.v1 import BuilderObject, register_widget
 from .basehelpers import (
+    ToplevelPreviewBaseBO,
     ToplevelPreviewFactory,
     ToplevelPreviewMixin,
-    ToplevelPreviewBaseBO,
 )
-
 
 ToplevelFramePreview = ToplevelPreviewFactory(
     "ToplevelFramePreview",

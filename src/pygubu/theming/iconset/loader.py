@@ -1,18 +1,19 @@
-import pathlib
 import json
-import importlib.resources as resources
-import xml.etree.ElementTree as etree
+import pathlib
 import tkinter as tk
-from contextlib import suppress
-from pygubu.theming.iconset.iconset import IconSet, IconItem, ThemeType
+import xml.etree.ElementTree as etree
+from importlib import resources
+
+from pygubu.theming.iconset.iconset import IconItem, IconSet, ThemeType
+from pygubu.theming.image.photoresize import PhotoResizer
 from pygubu.theming.image.photoreusable import PhotoImageReusable
 from pygubu.theming.image.svgimage import HAS_SVG_SUPPORT, svg2photo
-from pygubu.theming.image.photoresize import PhotoResizer
 
 
 def change_icon_color(root: etree.ElementTree, fill):
     """Default color replace function for pygubu iconsets."""
     # Apply fill color override if provided
+    # pylint:disable=invalid-name
     FILL = "fill"
     STROKE = "stroke"
     STYLE = "style"
@@ -20,9 +21,7 @@ def change_icon_color(root: etree.ElementTree, fill):
 
     # check if uses color information
     # some tabler filled icon? or new FA icons?
-    colored_nodes = set(
-        [*root.findall("*[@fill]")] + [*root.findall("*[@stroke]")]
-    )
+    colored_nodes = set([*root.findall("*[@fill]")] + [*root.findall("*[@stroke]")])
     root_has_color = any(
         (
             root.attrib.get(FILL, None),
@@ -34,12 +33,12 @@ def change_icon_color(root: etree.ElementTree, fill):
         colored_nodes.add(root)
 
     for node in colored_nodes:
-        fill_color = root.attrib.get(FILL, COLOR_NONE)
-        stroke_color = root.attrib.get(STROKE, COLOR_NONE)
+        fill_color = node.attrib.get(FILL, COLOR_NONE)
+        stroke_color = node.attrib.get(STROKE, COLOR_NONE)
         if fill_color == COLOR_NONE and stroke_color != COLOR_NONE:
-            root.attrib[STROKE] = fill
+            node.attrib[STROKE] = fill
         if fill_color != COLOR_NONE and stroke_color == COLOR_NONE:
-            root.attrib[FILL] = fill
+            node.attrib[FILL] = fill
 
     if not colored_nodes:
         # Missing color information ?
@@ -119,13 +118,13 @@ class IconSetLoader:
                 if self._theme == ThemeType.LIGHT
                 else item.color_ondark
             )
-            options = dict(
-                fill=color,
-                color_keep=item.color_keep,
-                scaletowidth=item.width,
-                master=self.master,
-                tcl_name=image_uid,
-            )
+            options = {
+                "fill": color,
+                "color_keep": item.color_keep,
+                "scaletowidth": item.width,
+                "master": self.master,
+                "tcl_name": image_uid,
+            }
             if image_options:
                 options.update(image_options)
             if HAS_SVG_SUPPORT:
@@ -139,9 +138,7 @@ class IconSetLoader:
     def _load_svg_image(self, image_fn, image_options: dict):
         tkimage = None
         color_keep = image_options.pop("color_keep", False)
-        image_options["modifier_fun"] = (
-            change_icon_color if not color_keep else None
-        )
+        image_options["modifier_fun"] = change_icon_color if not color_keep else None
         with resources.open_binary(self.data_module, image_fn) as fileio:
             tkimage = svg2photo(fileio, **image_options)
         return tkimage

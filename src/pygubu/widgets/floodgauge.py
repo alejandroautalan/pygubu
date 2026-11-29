@@ -1,12 +1,12 @@
-import tkinter as tk
-import tkinter.ttk as ttk
-from pygubu.utils.widget import WidgetConfigureMixin
-
-
 """Floodgauge Widget
 
 Based on ttkbootstrap Floodgauge.
 """
+
+import tkinter as tk
+from tkinter import ttk
+
+from pygubu.utils.widget import WidgetConfigureMixin
 
 
 class FloodgaugeStyleManager:
@@ -24,18 +24,18 @@ class FloodgaugeStyleManager:
     STYLE_NAME_V: str = None
     STYLE_LAYOUT_H: list = None
     STYLE_LAYOUT_V: list = None
-    STYLE_CONF: dict = None
+    STYLE_CONF: dict = {}
     STYLE_INITIALIZED = False
     STYLE_MANAGED_EXTERNALLY = False
-    CONFIGURED_THEMES = None
+    CONFIGURED_THEMES = []
 
     @classmethod
     def define_layout(cls, master):
         if cls.STYLE_INITIALIZED or cls.STYLE_MANAGED_EXTERNALLY:
             return
 
-        H_STYLE = f"Horizontal.T{cls.TKCLASS_NAME}"
-        V_STYLE = f"Vertical.T{cls.TKCLASS_NAME}"
+        H_STYLE = f"Horizontal.T{cls.TKCLASS_NAME}"  # pylint:disable=invalid-name
+        V_STYLE = f"Vertical.T{cls.TKCLASS_NAME}"  # pylint:disable=invalid-name
 
         cls.STYLE_NAME_H = H_STYLE
         cls.STYLE_NAME_V = V_STYLE
@@ -67,15 +67,15 @@ class FloodgaugeStyleManager:
             h_layout, v_layout = cls.floodgauge_layout_tk8(h_element, v_element)
 
         bg_color = style.lookup("TProgressbar", "background")
-        default_conf = dict(
-            background=bg_color,
-            borderwidth=1,
-            font="-size 14",
-            thickness=50,
-            pbarrelief=tk.FLAT,
-            justify=tk.CENTER,
-            anchor=tk.CENTER,
-        )
+        default_conf = {
+            "background": bg_color,
+            "borderwidth": 1,
+            "font": "-size 14",
+            "thickness": 50,
+            "pbarrelief": tk.FLAT,
+            "justify": tk.CENTER,
+            "anchor": tk.CENTER,
+        }
         style.layout(H_STYLE, h_layout)
         style.configure(H_STYLE, **default_conf)
         style.layout(V_STYLE, v_layout)
@@ -177,9 +177,7 @@ class FloodgaugeStyleManager:
 
     @classmethod
     def layout_for_orient(cls, orient):
-        return (
-            cls.STYLE_LAYOUT_H if orient == "horizontal" else cls.STYLE_LAYOUT_V
-        )
+        return cls.STYLE_LAYOUT_H if orient == "horizontal" else cls.STYLE_LAYOUT_V
 
 
 class FloodgaugeBase(WidgetConfigureMixin, ttk.Progressbar):
@@ -207,7 +205,7 @@ class FloodgaugeBase(WidgetConfigureMixin, ttk.Progressbar):
         style=None,
         class_=None,
         **kw,
-    ):
+    ):  # pylint: disable=too-many-arguments
         self.FGSM.define_layout(master)
         self._traceid = None
         self._pmask = mask
@@ -283,9 +281,7 @@ class FloodgaugeBase(WidgetConfigureMixin, ttk.Progressbar):
 
     def _set_mask(self):
         if self._traceid is None:
-            self._traceid = self._pvariable.trace_add(
-                "write", self._set_widget_text
-            )
+            self._traceid = self._pvariable.trace_add("write", self._set_widget_text)
 
     def _unset_mask(self):
         if self._traceid is not None:
@@ -300,7 +296,7 @@ class FloodgaugeBase(WidgetConfigureMixin, ttk.Progressbar):
             text = self._pmask.format(value)
         super()._configure_set(text=text)
 
-    def _on_theme_change(self, event: tk.Event = None):
+    def _on_theme_change(self, _event: tk.Event = None):
         self.FGSM.reconfigure_layout(self)
 
 
@@ -315,13 +311,9 @@ class FloodgaugeTk8(FloodgaugeBase):
 
         orient = kw.get("orient", "horizontal")
         default_style = self.FGSM.style_for_orient(orient)
-        user_defined_style = kw.get(
-            "style", default_style
-        )  # user defined style
+        user_defined_style = kw.get("style", default_style)  # user defined style
 
-        kw["style"] = self._new_instance_style(
-            master, orient, user_defined_style
-        )
+        kw["style"] = self._new_instance_style(master, orient, user_defined_style)
         super().__init__(master, **kw)
         self._set_widget_text()
 
@@ -396,14 +388,13 @@ class FloodgaugeTk8(FloodgaugeBase):
 
 if tk.TkVersion >= 9:
 
-    class Floodgauge(FloodgaugeBase):
-        ...
+    class Floodgauge(FloodgaugeBase): ...
 
 else:
     Floodgauge = FloodgaugeTk8
 
 
-if __name__ == "__main__":
+def main_test():
     root = tk.Tk()
     gauge = Floodgauge(root, mask="{}%")
     gauge.pack(expand=True, fill="both")
@@ -412,9 +403,10 @@ if __name__ == "__main__":
         value = gauge.cget(option)
         print(f"The gauge {option} is:", value, type(value))
 
-    scale = ttk.Scale(
-        root, variable=gauge.cget("variable"), value=0, from_=0, to=100
-    )
+    scale = ttk.Scale(root, variable=gauge.cget("variable"), value=0, from_=0, to=100)
     scale.pack()
-
     root.mainloop()
+
+
+if __name__ == "__main__":
+    main_test()

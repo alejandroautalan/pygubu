@@ -1,6 +1,6 @@
+from pygubu.widgets.colorinput import ColorInput
 from pygubu.widgets.combobox import Combobox
 from pygubu.widgets.fontinput import FontInput
-from pygubu.widgets.colorinput import ColorInput
 
 from .ttkwidget import TtkVarBasedWidget
 
