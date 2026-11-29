@@ -1,12 +1,12 @@
-import tkinter.ttk as ttk
+from tkinter import ttk
+
 from pygubu.utils.widget import HideableMixin
-from .builder import FormBuilder
-from .widget import FieldWidget, WidgetInfo, FormInfo
+
 from .tkwidget import TkFormBuilder, TkVarBasedWidget, TkWidgetViewManager
+from .widget import WidgetInfo
 
 
-class FrameFormBuilder(TkFormBuilder, ttk.Frame):
-    ...
+class FrameFormBuilder(TkFormBuilder, ttk.Frame): ...
 
 
 class TtkWidgetViewManager(TkWidgetViewManager):
@@ -21,8 +21,7 @@ class TtkWidgetViewManager(TkWidgetViewManager):
         if style:
             # remove prefix if exists.
             prefix = "Error."
-            if style.startswith(prefix):
-                style = style[len(prefix) :]
+            style = style.removeprefix(prefix)
             if state:
                 style = f"{prefix}{style}"
             widget.configure(style=style)
@@ -38,12 +37,10 @@ class TtkWidgetInfoViewManager:
         if style:
             # remove prefix if exists
             prefix = "Error."
-            if style.startswith(prefix):
-                style = style[len(prefix) :]
+            style = style.removeprefix(prefix)
             # remove prefix if exists
             prefix = "Help."
-            if style.startswith(prefix):
-                style = style[len(prefix) :]
+            style = style.removeprefix(prefix)
             style = f"{mode}.{style}"
             widget.configure(style=style)
 
@@ -58,9 +55,6 @@ class LabelWidgetInfo(WidgetInfo, HideableMixin, ttk.Label):
     """Used to display help and errors messages for the associated form field."""
 
     view_manager = TtkWidgetInfoViewManager()
-
-    def __init__(self, *args, **kw):
-        super().__init__(*args, **kw)
 
     def show_error(self, error):
         self.hidden = False

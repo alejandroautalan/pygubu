@@ -46,9 +46,9 @@ class WidgetInfoBase:
         raise NotImplementedError
 
 
-class WidgetInfo(WidgetInfoBase):
+class WidgetInfo(WidgetInfoBase):  # pylint: disable=abstract-method
     pass
 
 
-class FormInfo(WidgetInfoBase):
+class FormInfo(WidgetInfoBase):  # pylint: disable=abstract-method
     pass

@@ -1,10 +1,9 @@
-# encoding: UTF-8
-import tkinter as tk
-from tkinter import ttk
-
 """A frame widget that autoarrange children when is resized.
 Usefull for frames with several children of same size.
 """
+
+import tkinter as tk
+from tkinter import ttk
 
 
 class AutoArrangeFrame(ttk.Frame):
@@ -61,7 +60,7 @@ class AutoArrangeFrame(ttk.Frame):
                 child.grid_remove()
                 child.grid(row=r, column=c)
 
-    def __on_configure(self, event):
+    def __on_configure(self, _event):
         if self.__cb is None:
             self.__cb = self.after_idle(self.__arrange)
 

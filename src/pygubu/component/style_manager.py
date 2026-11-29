@@ -1,11 +1,10 @@
 import tkinter as tk
-import tkinter.ttk as ttk
 import weakref
 from abc import ABC, ABCMeta, abstractmethod
 from collections import defaultdict
-from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import Optional, DefaultDict
+from tkinter import ttk
+from typing import DefaultDict
 
 
 class StyleDefinitionMeta(ABCMeta):
@@ -26,7 +25,7 @@ class StyleDefinitionMeta(ABCMeta):
 
 @dataclass
 class RootInfo:
-    current_theme: Optional[str] = None
+    current_theme: str | None = None
     configured_themes: DefaultDict[str, list] = field(
         default_factory=lambda: defaultdict(list)
     )  # theme > [definitions]
@@ -88,19 +87,20 @@ class StyleManager:
 class IStyleDefinition(ABC, metaclass=StyleDefinitionMeta):
     """Helps to manage a custom style definition."""
 
+    # pylint: disable=invalid-name
     @property
     @abstractmethod
-    def UID() -> str:
+    def UID(self) -> str:
         """This property will be supplied by the inheriting
         classes individually.
         It is an unique identifier for the style or group of
         styles that will manage.
         """
-        ...
 
     def __init__(self):
         self.style_managed_externally = False
 
+    # pylint: disable=unused-argument
     def is_managed_externally(self, master: tk.Widget):
         """Determine if style was defined externally.
         Default implementation returns False.
@@ -138,4 +138,3 @@ class IStyleDefinition(ABC, metaclass=StyleDefinitionMeta):
     @abstractmethod
     def setup(self, style: ttk.Style) -> None:
         """Setup your custom style here."""
-        ...

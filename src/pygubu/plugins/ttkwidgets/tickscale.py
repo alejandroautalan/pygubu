@@ -1,8 +1,11 @@
+# pylint:disable=import-error
 import tkinter as tk
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.ttk.ttkstdwidgets import TTKScale
+
 from ttkwidgets.tickscale import TickScale
+
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.ttk.ttkstdwidgets import TTKScale
 
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 
@@ -17,9 +20,7 @@ class TickScaleBO(TTKScale):
         "tickinterval",
         "tickpos",
     )
-    properties = (
-        TTKScale.OPTIONS_STANDARD + TTKScale.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKScale.OPTIONS_STANDARD + TTKScale.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKScale.ro_properties + ("from_", "to")
 
     def _process_property_value(self, pname, value):
@@ -29,13 +30,11 @@ class TickScaleBO(TTKScale):
         elif pname in ("from", "to_", "resolution", "tickinterval"):
             final_value = float(value)
         else:
-            final_value = super(TickScaleBO, self)._process_property_value(
-                pname, value
-            )
+            final_value = super()._process_property_value(pname, value)
         return final_value
 
 
-_builder_uid = f"{_plugin_uid}.TickScale"
+_builder_uid = f"{_plugin_uid}.TickScale"  # pylint:disable=invalid-name
 
 register_widget(
     _builder_uid,
@@ -50,9 +49,7 @@ register_custom_property(
     _builder_uid,
     "resolution",
     "realnumber",
-    help=_(
-        "increment by which the slider can be moved. 0 means continuous sliding."
-    ),
+    help=_("increment by which the slider can be moved. 0 means continuous sliding."),
 )
 register_custom_property(
     _builder_uid,

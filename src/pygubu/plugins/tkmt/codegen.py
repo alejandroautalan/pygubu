@@ -1,5 +1,5 @@
 class TkmtWidgetCodeMixin:
-    def code_configure(self, targetid=None):
+    def code_configure(self, targetid=None):  # pylint:disable=unused-argument
         return []
 
     def code_connect_commands(self):
@@ -19,9 +19,7 @@ class TkmtWidgetCodeMixin:
                 pvalue = defaults[rop]
                 value_is_set = True
             if value_is_set:
-                pvalue = self._code_process_property_value(
-                    code_identifier, rop, pvalue
-                )
+                pvalue = self._code_process_property_value(code_identifier, rop, pvalue)
                 args[rop] = pvalue
         return args
 

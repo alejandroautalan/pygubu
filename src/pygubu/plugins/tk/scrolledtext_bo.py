@@ -1,10 +1,9 @@
-# encoding: utf-8
 from tkinter.scrolledtext import ScrolledText
 
 from pygubu.api.v1 import register_widget
-from pygubu.plugins.tk.tkstdwidgets import TKText
 from pygubu.i18n import _
 from pygubu.plugins import GINPUT
+from pygubu.plugins.tk.tkstdwidgets import TKText
 
 
 class TkinterScrolledTextBO(TKText):
@@ -19,6 +18,7 @@ register_widget(
     group=GINPUT,
 )
 
+# pylint: disable=invalid-name
 _builder_old = "pygubu.builder.widgets.tkinterscrolledtext"
 register_widget(
     _builder_old,

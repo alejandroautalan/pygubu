@@ -1,13 +1,9 @@
-# encoding: utf-8
-import support
-import pygubu
-import os
-import sys
-import unittest
 import tkinter as tk
-import tkinter.ttk as ttk
+import unittest
+from tkinter import ttk
 
-import fixpath
+import pygubu
+import support
 
 
 class TestLabel(unittest.TestCase):

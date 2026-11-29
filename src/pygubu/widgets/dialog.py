@@ -1,9 +1,8 @@
-# encoding: UTF-8
 import tkinter as tk
-import tkinter.ttk as ttk
+from tkinter import ttk
 
 
-class Dialog(object):
+class Dialog:
     """
     Virtual events:
         <<DialogClose>>
@@ -55,16 +54,12 @@ class Dialog(object):
         width = window.winfo_width()
         parent = self.parent
         if parent:
-            x_coord = int(
-                parent.winfo_x() + (parent.winfo_width() / 2 - width / 2)
-            )
-            y_coord = int(
-                parent.winfo_y() + (parent.winfo_height() / 2 - height / 2)
-            )
+            x_coord = int(parent.winfo_x() + (parent.winfo_width() / 2 - width / 2))
+            y_coord = int(parent.winfo_y() + (parent.winfo_height() / 2 - height / 2))
         else:
             x_coord = int(window.winfo_screenwidth() / 2 - width / 2)
             y_coord = int(window.winfo_screenheight() / 2 - height / 2)
-        geom = "{0}x{1}+{2}+{3}".format(width, height, x_coord, y_coord)
+        geom = f"{width}x{height}+{x_coord}+{y_coord}"
 
         def set_geometry_later():
             window.geometry(geom)
@@ -92,7 +87,7 @@ class Dialog(object):
     def _on_wm_delete_window(self):
         self.emit_close_event()
 
-    def _default_close_action(self, dialog):
+    def _default_close_action(self, _dialog):
         self.close()
 
     def close(self):
@@ -133,18 +128,13 @@ class Dialog(object):
         self.configure({key: value})
 
     def bind(self, sequence=None, func=None, add=None):
-        def dialog_cb(event, dialog=self):
-            func(dialog)
+        def dialog_cb(event, dialog_instance=self):
+            func(dialog_instance)
 
         return self.toplevel.bind(sequence, dialog_cb, add)
 
 
-#    def unbind(self, sequence, funcid=None):
-#        pass
-
-
-if __name__ == "__main__":
-
+def main_test():
     class TestDialog(Dialog):
         def _create_ui(self):
             f = ttk.Frame(self.toplevel)
@@ -155,17 +145,17 @@ if __name__ == "__main__":
             entry.pack()
 
     app = tk.Tk()
-    dialog = None
+    test_dialog = None
 
-    def show_dialog():
-        global dialog
-        if dialog is None:
-            dialog = TestDialog(app)
-            dialog.run()
+    def show_dialog(test_dialog=test_dialog):
+        if test_dialog is None:
+            test_dialog = TestDialog(app)
+            test_dialog.run()
         else:
-            dialog.show()
+            test_dialog.show()
 
     def custom_callback(dialog):
+        print(f"{type(dialog)=}")
         print("Custom callback")
         dialog.close()
 
@@ -184,3 +174,7 @@ if __name__ == "__main__":
     btn.pack()
 
     app.mainloop()
+
+
+if __name__ == "__main__":
+    main_test()

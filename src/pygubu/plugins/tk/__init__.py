@@ -20,7 +20,7 @@ class StandardTKWidgetsLoader(BuilderLoaderPlugin):
         return True
 
     def get_all_modules(self):
-        return [m for m in self.module_map.keys()]
+        return [*self.module_map.keys()]
 
     def get_module_for(self, identifier: str) -> str:
         for module, identifiers in self.module_map.items():
@@ -29,7 +29,7 @@ class StandardTKWidgetsLoader(BuilderLoaderPlugin):
         return self.module_default
 
     def can_load(self, identifier: str) -> bool:
-        for module, builders in self.module_map.items():
+        for builders in self.module_map.values():
             if identifier in builders:
                 return True
         return identifier.startswith("tk.")

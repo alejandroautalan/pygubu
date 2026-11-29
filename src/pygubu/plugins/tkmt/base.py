@@ -1,8 +1,12 @@
 import tkinter as tk
-from typing import Mapping
-from TKinterModernThemes.WidgetFrame import WidgetFrame, Notebook, PanedWindow
+from collections.abc import Mapping
+
+# pylint:disable=import-error
+from TKinterModernThemes.WidgetFrame import Notebook, PanedWindow, WidgetFrame
+
 from pygubu.api.v1 import BuilderObject
 from pygubu.utils.datatrans import ListDTO
+
 from .codegen import TkmtWidgetCodeMixin
 
 
@@ -56,7 +60,8 @@ class TkmtWidgetBO(TkmtWidgetCodeMixin, BuilderObject):
         pbag = self._process_properties(tkmt_to_tkwidget(master))
         kargs = self._get_keyword_args(pbag)
         args = self._get_positional_args(pbag)
-        self.widget = self.class_(*args, **kargs)
+        if self.class_ is not None:
+            self.widget = self.class_(*args, **kargs)
         return self.widget
 
     def _process_properties(self, tkmaster: tk.Widget) -> dict:
@@ -89,6 +94,7 @@ class TkmtWidgetBO(TkmtWidgetCodeMixin, BuilderObject):
                 args.append(value)
         return args
 
+    # pylint:disable=unused-argument
     def _get_property_defaults(self, master: tk.Widget = None) -> dict:
         return {}
 

@@ -1,20 +1,18 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Any
 
 
 class Constraint(ABC):
     CLASS_CONSTRAINT = 1
     PROPERTY_CONSTRAINT = 2
 
+    # pylint: disable=unused-argument
     def __init__(self, *args, options=None, groups=None, payload=None):
         self.groups = groups
         self.payload = payload
         self.options = options
 
     @abstractmethod
-    def validated_by(self):
-        ...
+    def validated_by(self): ...
 
     def get_targets(self):
         return self.PROPERTY_CONSTRAINT
@@ -30,8 +28,7 @@ class ConstraintViolation:
     def _msg_format(self):
         if self.params is None:
             return self._message
-        else:
-            return self._message % self.params
+        return self._message % self.params
 
     @property
     def message(self):
@@ -44,6 +41,7 @@ class ConstraintViolation:
 class ConstraintViolationList(ConstraintViolation):
     def __init__(self, violations: list):
         self.violations = violations
+        super().__init__(None, None)
 
     @property
     def message(self):
@@ -61,9 +59,7 @@ class ConstraintViolationList(ConstraintViolation):
 class ExecutionContext:
     def __init__(self, translator=None):
         self._violations = []
-        self._translator = (
-            self._noop_trans if translator is None else translator
-        )
+        self._translator = self._noop_trans if translator is None else translator
 
     def _noop_trans(self, s):
         """Default no-op translator"""
@@ -92,5 +88,4 @@ class ConstraintValidator(ABC):
         self.context = context
 
     @abstractmethod
-    def validate(self, value, constraint):
-        ...
+    def validate(self, value, constraint): ...

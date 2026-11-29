@@ -1,7 +1,4 @@
-# encoding: utf-8
 import logging
-import tkinter as tk
-
 
 logger = logging.getLogger(__name__)
 

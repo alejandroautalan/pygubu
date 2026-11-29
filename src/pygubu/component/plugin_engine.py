@@ -1,5 +1,5 @@
+# pylint: disable=unused-argument
 from abc import ABC, ABCMeta, abstractmethod
-from typing import Optional, List
 
 
 class PluginRegistry(ABCMeta):
@@ -51,19 +51,17 @@ class IPluginBase(ABC, metaclass=PluginRegistry):
     @abstractmethod
     def get_uid(cls) -> str:
         """Return plugin unique ID."""
-        ...
 
     @classmethod
-    def get_dependencies(cls) -> List[str]:
+    def get_dependencies(cls) -> list[str]:
         """Return a list of required plugins UID."""
         return []
 
     @abstractmethod
     def do_activate(self) -> bool:
         "Initialize plugin and return if it is operational or not."
-        ...
 
-    def get_designer_plugin(self) -> Optional[IDesignerPlugin]:
+    def get_designer_plugin(self) -> IDesignerPlugin | None:
         """Return class instance that implements IDesignerPlugin"""
         return None
 
@@ -72,18 +70,14 @@ class IBuilderLoaderPlugin(ABC):
     @abstractmethod
     def get_module_for(self, identifier: str) -> str:
         "Return module name for specified identifier."
-        ...
 
     @abstractmethod
     def get_all_modules(self):
         "Return an iterable with module names of all builders."
-        ...
 
     @abstractmethod
     def can_load(self, identifier: str) -> bool:
         "Return if this loader can manage specified identifier."
-        ...
 
 
-class BuilderLoaderPlugin(IBuilderLoaderPlugin, IPluginBase):
-    pass
+class BuilderLoaderPlugin(IBuilderLoaderPlugin, IPluginBase, ABC): ...

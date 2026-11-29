@@ -1,14 +1,17 @@
+# pylint: disable=import-error,too-few-public-methods
 import tkinter as tk
+
 import customtkinter as ctk
 from customtkinter.windows.widgets.core_widget_classes import CTkBaseClass
-from pygubu.api.v1 import BuilderObject
+
 from pygubu.plugins.pygubu.designer.basehelpers import (
     ToplevelPreviewBaseBO,
     ToplevelPreviewFactory,
     ToplevelPreviewMixin,
 )
-from ..widgets import CTkFrameBO, CTkSegmentedButtonBO
+
 from ..tabview import CTkTabviewBO
+from ..widgets import CTkFrameBO, CTkSegmentedButtonBO
 
 
 #
@@ -18,7 +21,8 @@ class CTkFrameForPreview(ctk.CTkFrame):
     def winfo_children(self):
         # CTkFrame has a hidden canvas inside. So, to make it clickable on preview
         # we need a hack.
-        return super(tk.Frame, self).winfo_children()
+        # pylint: disable=bad-super-call
+        return super(tk.Frame, self).winfo_children()  # noqa: PLE003
 
 
 class CTkFramePreviewBO(CTkFrameBO):
@@ -33,7 +37,8 @@ class CTkTabviewForPreview(ctk.CTkTabview):
     #        return super(tk.Frame, self).winfo_children()
 
     def bind(self, sequence=None, func=None, add=None):
-        return super(tk.Frame, self).bind(sequence, func, add)
+        # pylint: disable=bad-super-call
+        return super(tk.Frame, self).bind(sequence, func, add)  # noqa: PLE003
 
 
 class CTkTabviewForPreviewBO(CTkTabviewBO):
@@ -46,6 +51,7 @@ class CTkTabviewForPreviewBO(CTkTabviewBO):
 
 
 class CTkSegmentedButtonForPreview(ctk.CTkSegmentedButton):
+    # pylint: disable=unused-argument
     def bind(self, sequence=None, func=None, add=None):
         # FIXME: this is not working...
         #        I can't select a segmented button in preview ㅜㅜ
@@ -69,6 +75,7 @@ class CTKToplevelPreviewMixin:
         props = ("borderwidth", "highlightbackground", "highlightthickness")
         for pname in props:
             if pname in kw:
+                # pylint: disable=bad-super-call
                 super(CTkBaseClass, self).configure(**{pname: kw.pop(pname)})
         return super().configure(cnf, **kw)
 
@@ -104,6 +111,7 @@ class CTKPreviewMixin:
         props = ("padx", "pady", "relief", "takefocus")
         for pname in props:
             if pname in kw:
+                # pylint: disable=bad-super-call
                 super(CTkBaseClass, self).configure(**{pname: kw.pop(pname)})
         return super().configure(cnf, **kw)
 
@@ -126,4 +134,4 @@ class CTkPreviewBO(CTkToplevelPreviewBO):
         elif pname == "color_theme":
             ctk.set_default_color_theme(value)
         else:
-            return super()._set_property(target_widget, pname, value)
+            super()._set_property(target_widget, pname, value)

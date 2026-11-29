@@ -1,9 +1,9 @@
-# encoding: utf-8
 import tkinter as tk
 
 from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.widgets.scrolledframe import ScrolledFrame
-from ._config import nspygubu, _section_containers, GCONTAINER
+
+from ._config import GCONTAINER, _section_containers, nspygubu
 
 
 class TTKScrolledFrameBO(BuilderObject):
@@ -28,40 +28,32 @@ class TTKScrolledFrameBO(BuilderObject):
         super().configure(self.widget.innerframe)
 
     def _container_layout(self, target, container_manager, properties):
-        super()._container_layout(
-            self.widget.innerframe, container_manager, properties
-        )
+        super()._container_layout(self.widget.innerframe, container_manager, properties)
 
     def _set_property(self, target_widget, pname, value):
         if pname in ("usemousewheel",):
-            super(TTKScrolledFrameBO, self)._set_property(
-                self.widget, pname, value
-            )
+            super()._set_property(self.widget, pname, value)
         else:
-            super(TTKScrolledFrameBO, self)._set_property(
-                target_widget, pname, value
-            )
+            super()._set_property(target_widget, pname, value)
 
     #
     # Code generation methods
     #
     def code_child_master(self):
-        return "{0}.innerframe".format(self.code_identifier())
+        return f"{self.code_identifier()}.innerframe"
 
     def code_configure(self, targetid=None):
-        realtarget = "{0}.innerframe".format(self.code_identifier())
-        return super(TTKScrolledFrameBO, self).code_configure(realtarget)
+        realtarget = f"{self.code_identifier()}.innerframe"
+        return super().code_configure(realtarget)
 
     def _code_set_property(self, targetid, pname, value, code_bag):
         if pname == "usemousewheel":
-            nvalue = "{0}.configure({1}={2})".format(
-                self.code_identifier(), pname, tk.getboolean(value)
+            nvalue = (
+                f"{self.code_identifier()}.configure({pname}={tk.getboolean(value)})"
             )
             code_bag[pname] = [nvalue]
         else:
-            super(TTKScrolledFrameBO, self)._code_set_property(
-                targetid, pname, value, code_bag
-            )
+            super()._code_set_property(targetid, pname, value, code_bag)
 
 
 register_widget(

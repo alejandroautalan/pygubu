@@ -1,12 +1,6 @@
-# encoding: utf-8
-import os
-import sys
-import unittest
 import datetime
-import tkinter as tk
-import tkinter.ttk as ttk
+import unittest
 
-import fixpath
 import pygubu
 import support
 from pygubu.widgets.calendarframe import CalendarView

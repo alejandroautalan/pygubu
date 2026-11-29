@@ -1,6 +1,7 @@
+from pygubu.i18n import _
+
 from ..base import Constraint, ConstraintValidator
 from .notblank import NotBlank
-from pygubu.i18n import _
 
 
 class Required(NotBlank):
@@ -17,7 +18,8 @@ class Form(Constraint):
 
 
 class FormValidator(ConstraintValidator):
-    def validate(self, form, constraint):
+    def validate(self, value, constraint):
+        form = value  # it's a form.
         for name, field in form.fields.items():
             field_constraints = []
             if field.required:

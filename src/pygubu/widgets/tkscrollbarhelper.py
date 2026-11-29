@@ -1,11 +1,7 @@
-# encoding: utf-8
 import logging
 import tkinter as tk
 
-from pygubu.binding import (
-    ApplicationLevelBindManager as BindManager,
-    remove_binding,
-)
+from pygubu.binding import ApplicationLevelBindManager as BindManager
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +17,7 @@ def _autoscroll(sbar, first, last):
     sbar.set(first, last)
 
 
-class ScrollbarHelperBase(object):
+class ScrollbarHelperBase:
     VERTICAL = "vertical"
     HORIZONTAL = "horizontal"
     BOTH = "both"
@@ -31,25 +27,28 @@ class ScrollbarHelperBase(object):
     def __init__(self, master=None, **kw):
         self.scrolltype = kw.pop("scrolltype", self.VERTICAL)
         self.usemousewheel = tk.getboolean(kw.pop("usemousewheel", False))
-        super(ScrollbarHelperBase, self).__init__(master, **kw)
+        super().__init__(master, **kw)
         self.vsb = None
         self.hsb = None
         self.cwidget = None
-        self.container = c = self._framecls(self)
+        self.container = c = self._framecls(self)  # pylint:disable=not-callable
         c.grid(row=0, column=0, sticky="nsew")
         self._bindingids = []
         self._create_scrollbars()
 
     def _create_scrollbars(self):
         if self.scrolltype in (self.BOTH, self.VERTICAL):
+            # pylint:disable=not-callable
             self.vsb = self._sbarcls(self, orient="vertical")
             # layout
             self.vsb.grid(column=1, row=0, sticky=tk.NS)
 
         if self.scrolltype in (self.BOTH, self.HORIZONTAL):
+            # pylint:disable=not-callable
             self.hsb = self._sbarcls(self, orient="horizontal")
             self.hsb.grid(column=0, row=1, sticky=tk.EW)
 
+        # pylint:disable=no-member
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
@@ -61,7 +60,9 @@ class ScrollbarHelperBase(object):
             if hasattr(cwidget, "yview"):
                 self.vsb.configure(command=cwidget.yview)
                 cwidget.configure(
-                    yscrollcommand=lambda f, l: _autoscroll(self.vsb, f, l)
+                    yscrollcommand=lambda first, last: _autoscroll(
+                        self.vsb, first, last
+                    )
                 )
             else:
                 msg = "widget %s has no attribute 'yview'"
@@ -71,7 +72,9 @@ class ScrollbarHelperBase(object):
             if hasattr(cwidget, "xview"):
                 self.hsb.configure(command=cwidget.xview)
                 cwidget.configure(
-                    xscrollcommand=lambda f, l: _autoscroll(self.hsb, f, l)
+                    xscrollcommand=lambda first, last: _autoscroll(
+                        self.hsb, first, last
+                    )
                 )
             else:
                 msg = "widget % has no attribute 'xview'"
@@ -79,6 +82,7 @@ class ScrollbarHelperBase(object):
         self._configure_mousewheel()
 
     def configure(self, cnf=None, **kw):
+        # pylint:disable=no-member
         if cnf:
             return super().configure(cnf, **kw)
         key = "usemousewheel"
@@ -93,7 +97,7 @@ class ScrollbarHelperBase(object):
         option = "usemousewheel"
         if key == option:
             return self.usemousewheel
-        return super(ScrollbarHelperBase, self).cget(key)
+        return super().cget(key)  # pylint:disable=no-member
 
     __getitem__ = cget
 
@@ -124,8 +128,8 @@ class ScrollbarHelperBase(object):
 
 
 class ScrollbarHelperFactory(type):
-    def __new__(cls, clsname, superclasses, attrs):
-        return type.__new__(cls, str(clsname), superclasses, attrs)
+    def __new__(mcs, clsname, superclasses, attrs):
+        return type.__new__(mcs, str(clsname), superclasses, attrs)
 
 
 TkScrollbarHelper = ScrollbarHelperFactory(

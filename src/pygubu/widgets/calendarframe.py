@@ -1,28 +1,26 @@
-# encoding: utf-8
 __all__ = ["CalendarView", "CalendarFrame"]
 
 import calendar
 import locale
-import tkinter as tk
-import tkinter.ttk as ttk
 import math
+import tkinter as tk
+from tkinter import ttk
 
-imgp_data = (
+IMGP_DATA = (
     "R0lGODlhDAAMAIABAAAAAP///yH+EUNyZWF0ZWQgd2l0aCBHSU1QACH5BAEK"
     + "AAEALAAAAAAMAAwAAAIVjI+JoMsdgIRyqmoTfrfCmDWh+DUFADs="
 )
-imgn_data = (
+IMGN_DATA = (
     "R0lGODlhDAAMAIABAAAAAP///yH+EUNyZWF0ZWQgd2l0aCBHSU1QACH5BAEK"
     + "AAEALAAAAAAMAAwAAAIUjI8ZoAnczINtUmdrVpu/uFwcSBYAOw=="
 )
 
 
-def get_calendar(locale, fwday):
+def get_calendar(locale_, fwday):
     # instantiate proper calendar class
-    if locale is None:
+    if locale_ is None:
         return calendar.TextCalendar(fwday)
-    else:
-        return calendar.LocaleTextCalendar(fwday, locale)
+    return calendar.LocaleTextCalendar(fwday, locale_)
 
 
 def i2rc(i, coldim):
@@ -39,6 +37,7 @@ def rowmajor(rows, cols):
         yield (i, f, c)
 
 
+# pylint:disable=too-many-arguments,too-many-positional-arguments
 def matrix_coords(rows, cols, rowh, colw, ox=0, oy=0):
     "Generate coords for a matrix of rects"
     for i, f, c in rowmajor(rows, cols):
@@ -74,7 +73,7 @@ class CalendarView(ttk.Frame):
         if None in sysloc:
             sysloc = None
         else:
-            sysloc = "{0}.{1}".format(*sysloc)
+            sysloc = f"{sysloc[0]}.{sysloc[1]}"
 
         self.__options = options = {
             "firstweekday": calendar.SUNDAY,
@@ -101,9 +100,7 @@ class CalendarView(ttk.Frame):
         # Calendar variables
         self._date = self.datetime(options["year"], options["month"], 1)
         self._cal = get_calendar(options["locale"], options["firstweekday"])
-        self._weeks = self._cal.monthdayscalendar(
-            options["year"], options["month"]
-        )
+        self._weeks = self._cal.monthdayscalendar(options["year"], options["month"])
         self._selection = None
 
         # Canvas variables
@@ -113,8 +110,8 @@ class CalendarView(ttk.Frame):
         self._txtmat = [0 for x in rowmajor(6, 7)]
 
         # button bar variables
-        self.__img_prev = None
-        self.__img_next = None
+        self._img_prev = None
+        self._img_next = None
         self._lmonth = None
         self._lyear = None
 
@@ -257,38 +254,32 @@ class CalendarView(ttk.Frame):
             highlightthickness="0",
         )
         self._canvas.configure(width="240")
-        self._canvas.pack(
-            anchor="center", expand="true", fill="both", side="top"
-        )
+        self._canvas.pack(anchor="center", expand="true", fill="both", side="top")
 
-        self.__img_prev = imgp = tk.PhotoImage(data=imgp_data, master=self)
-        self.__img_next = imgn = tk.PhotoImage(data=imgn_data, master=self)
-        # self._lmonth = lmonth
-        # self._lyear = lyear
+        self._img_prev = tk.PhotoImage(data=IMGP_DATA, master=self)
+        self._img_next = tk.PhotoImage(data=IMGN_DATA, master=self)
 
-        def callback(event=None):
+        def month_prevcb(_event=None):
             return self._change_date("month", -1)
 
-        self.bpmonth.configure(image=imgp, command=callback)
+        self.bpmonth.configure(image=self._img_prev, command=month_prevcb)
 
-        def callback(event=None):
+        def month_nextcb(_event=None):
             return self._change_date("month", 1)
 
-        self.bnmonth.configure(image=imgn, command=callback)
+        self.bnmonth.configure(image=self._img_next, command=month_nextcb)
 
-        def callback(event=None):
+        def year_prevcb(_event=None):
             return self._change_date("year", -1)
 
-        self.bpyear.configure(image=imgp, command=callback)
+        self.bpyear.configure(image=self._img_prev, command=year_prevcb)
 
-        def callback(event=None):
+        def year_nextcb(_event=None):
             return self._change_date("year", 1)
 
-        self.bnyear.configure(image=imgn, command=callback)
+        self.bnyear.configure(image=self._img_next, command=year_nextcb)
         self.btoday.configure(command=self._go_today)
         self._canvas.bind("<Configure>", self._on_canvas_configure)
-        # self._topframe = frame2
-        # self._canvas = canvas
         self._draw_calendar(self._canvas)
         self._canvas.tag_bind("cell", "<Button-1>", self._on_cell_clicked)
 
@@ -296,20 +287,16 @@ class CalendarView(ttk.Frame):
         options = self.__options
         self._date = self.datetime(options["year"], options["month"], 1)
         self._cal = get_calendar(options["locale"], options["firstweekday"])
-        self._weeks = self._cal.monthdayscalendar(
-            options["year"], options["month"]
-        )
+        self._weeks = self._cal.monthdayscalendar(options["year"], options["month"])
 
     def _reconfigure_date(self):
         options = self.__options
         self._date = self.datetime(options["year"], options["month"], 1)
-        self._weeks = self._cal.monthdayscalendar(
-            options["year"], options["month"]
-        )
+        self._weeks = self._cal.monthdayscalendar(options["year"], options["month"])
         self._selection = None  # Forget current selected day
         self._redraw_calendar()
 
-    def _go_today(self, event=None):
+    def _go_today(self, _event=None):
         options = self.__options
         today = self.datetime.now()
         options["year"] = today.year
@@ -333,7 +320,7 @@ class CalendarView(ttk.Frame):
         options["month"] = newdate.month
         self._reconfigure_date()
 
-    def _on_cell_clicked(self, event=None):
+    def _on_cell_clicked(self, _event=None):
         item = self._canvas.find_withtag("current")
         idx = self._recmat.index(item[0])
         weeks = self._weeks
@@ -368,9 +355,7 @@ class CalendarView(ttk.Frame):
                         fill=options["markbg"],
                         outline=options["markbg"],
                     )
-                    self._canvas.itemconfigure(
-                        self._txtmat[i], fill=options["markfg"]
-                    )
+                    self._canvas.itemconfigure(self._txtmat[i], fill=options["markfg"])
                     clear = False
                 else:
                     marked = False
@@ -401,9 +386,7 @@ class CalendarView(ttk.Frame):
                     fill=options["calendarbg"],
                     outline=options["calendarbg"],
                 )
-                self._canvas.itemconfigure(
-                    self._txtmat[i], fill=options["calendarfg"]
-                )
+                self._canvas.itemconfigure(self._txtmat[i], fill=options["calendarfg"])
         self.__markdays_cb = None
 
     def _call_mark_days(self):
@@ -436,6 +419,7 @@ class CalendarView(ttk.Frame):
         self._marked_days.clear()
         self._call_mark_days()
 
+    # pylint:disable=too-many-locals,too-many-statements
     def _draw_calendar(self, canvas, redraw=False):
         """Draws calendar."""
         options = self.__options
@@ -470,9 +454,7 @@ class CalendarView(ttk.Frame):
             if redraw:
                 item = self._theader[i]
                 canvas.coords(item, x, oy)
-                canvas.itemconfigure(
-                    item, text=cols[i], fill=options["headerfg"]
-                )
+                canvas.itemconfigure(item, text=cols[i], fill=options["headerfg"])
             else:
                 self._theader[i] = canvas.create_text(
                     x, oy, text=cols[i], fill=options["headerbg"]
@@ -521,15 +503,13 @@ class CalendarView(ttk.Frame):
             f, c = i2rc(i, 7)
             if f < len(weeks):
                 day = weeks[f][c]
-                txt = "{0}".format(day) if day != 0 else ""
+                txt = f"{day}" if day != 0 else ""
             if redraw:
                 item = self._txtmat[i]
                 canvas.coords(item, x, y)
                 canvas.itemconfigure(item, text=txt)
             else:
-                self._txtmat[i] = canvas.create_text(
-                    x, y, text=txt, state=tk.DISABLED
-                )
+                self._txtmat[i] = canvas.create_text(x, y, text=txt, state=tk.DISABLED)
         # Mark days
         self._mark_days()
 
@@ -538,7 +518,7 @@ class CalendarView(ttk.Frame):
         # after idle callback trick
         self.__redraw_cb = None
 
-    def _on_canvas_configure(self, event=None):
+    def _on_canvas_configure(self, _event=None):
         if self.__redraw_cb is None:
             self.__redraw_cb = self.after_idle(self._redraw_calendar)
 
@@ -568,15 +548,13 @@ class CalendarFrame(CalendarView):
 
 
 if __name__ == "__main__":
-    import random
-
     locale.setlocale(locale.LC_ALL, locale.getdefaultlocale())
     root = tk.Tk()
-    c = CalendarView(root)
-    c.grid()
+    test_calendar = CalendarView(root)
+    test_calendar.grid()
 
     # select day
-    c.select_day(1)
+    test_calendar.select_day(1)
 
     root.rowconfigure(0, weight=1)
     root.columnconfigure(0, weight=1)

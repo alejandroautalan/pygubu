@@ -1,22 +1,22 @@
-# encoding: utf-8
+# pylint: disable=invalid-name,too-many-lines
 import logging
 import tkinter as tk
 
-from pygubu.i18n import _
 from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.component.builderobject import (
     CB_TYPES,
     EntryBaseBO,
+    OptionMenuBaseMixin,
     PanedWindowBO,
     PanedWindowPaneBO,
-    OptionMenuBaseMixin,
     WmMixin,
 )
+from pygubu.i18n import _
 from pygubu.plugins import (
-    GROOT,
     GCONTAINER,
     GDISPLAY,
     GINPUT,
+    GROOT,
 )
 
 logger = logging.getLogger(__name__)
@@ -128,6 +128,7 @@ class TKToplevel(WmMixin, BuilderObject):
     def realize(self, parent, extra_init_args: dict = None):
         args = self._get_init_args(extra_init_args)
         master = parent.get_child_master()
+        # pylint:disable=protected-access
         if master is None and tk._default_root is None:
             self.widget = tk.Tk()
         else:
@@ -355,9 +356,7 @@ class TKButton(BuilderObject):
         "state",
         "width",
     )
-    properties = (
-        OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
-    )
+    properties = OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
     command_properties = ("command",)
 
 
@@ -416,9 +415,7 @@ class TKCheckbutton(BuilderObject):
         "variable",
         "width",
     )
-    properties = (
-        OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
-    )
+    properties = OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
     command_properties = ("command",)
 
 
@@ -476,9 +473,7 @@ class TKRadiobutton(BuilderObject):
         "variable",
         "width",
     )
-    properties = (
-        OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
-    )
+    properties = OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
     command_properties = ("command",)
 
 
@@ -600,7 +595,7 @@ class TKText(BuilderObject):
                 target_widget.delete("0.0", tk.END)
                 target_widget.insert("0.0", value)
         else:
-            super(TKText, self)._set_property(target_widget, pname, value)
+            super()._set_property(target_widget, pname, value)
 
     #
     # Code generation methods
@@ -626,9 +621,7 @@ class TKText(BuilderObject):
                 lines.append(f'{targetid}.insert("0.0", _text_)')
             code_bag[pname] = lines
         else:
-            super(TKText, self)._code_set_property(
-                targetid, pname, value, code_bag
-            )
+            super()._code_set_property(targetid, pname, value, code_bag)
 
 
 register_widget(
@@ -927,7 +920,7 @@ class TKSpinbox(BuilderObject):
                 to = from_ + 1
             target_widget.configure(from_=from_, to=to)
         else:
-            super(TKSpinbox, self)._set_property(target_widget, pname, value)
+            super()._set_property(target_widget, pname, value)
 
 
 register_widget(
@@ -1077,11 +1070,14 @@ class TKMenuitem(BuilderObject):
         "label",
         "underline",
     )
-    properties = (
-        OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
-    )
+    properties = OPTIONS_STANDARD + OPTIONS_SPECIFIC + BuilderObject.OPTIONS_CUSTOM
     command_properties = ("command",)
     allow_bindings = False
+
+    def __init__(self, builder, wmeta):
+        self.__index = 0
+        self._realcb = None
+        super().__init__(builder, wmeta)
 
     def realize(self, parent, extra_init_args: dict = None):
         self.widget = master = parent.get_child_master()
@@ -1094,7 +1090,7 @@ class TKMenuitem(BuilderObject):
     def _setup_item_index(self, parent):
         master = parent.get_child_master()
         index = master.index(tk.END) or 0
-        # TODO: index of items is shifted if tearoff is changed
+        # NOTE: index of items is shifted if tearoff is changed
         # for now check tearoff config and recalculate index.
         has_tearoff = master.type(0) == "tearoff"
         tearoff_conf = parent.wmeta.properties.get("tearoff", "1")
@@ -1112,13 +1108,13 @@ class TKMenuitem(BuilderObject):
                 name = itemprops[pname]
                 itemprops[pname] = self.builder.get_image(name)
 
-    def configure(self):
+    def configure(self, target=None):
         pass
 
     def layout(self, target=None, *, forget=False):
         pass
 
-    def _connect_command(self, cpname, callback):
+    def _connect_command(self, cmd_pname, callback):
         self.widget.entryconfigure(self.__index, command=callback)
 
     #
@@ -1154,7 +1150,7 @@ class TKMenuitem(BuilderObject):
 
     def _code_render_menuitem(
         self, parent_bo, itemid: str, itemtype: str, properties: dict
-    ):
+    ):  # pylint:disable=unused-argument
         lines = []
 
         targetid = parent_bo.code_identifier()
@@ -1178,14 +1174,10 @@ class TKMenuitem(BuilderObject):
             # pass, property for command configuration
             pass
         else:
-            super(TKMenuitem, self)._code_set_property(
-                targetid, pname, value, code_bag
-            )
+            super()._code_set_property(targetid, pname, value, code_bag)
 
     def _pass_widgetid_to_callback(self):
-        include_id = self.wmeta.properties.get(
-            "command_id_arg", "false"
-        ).lower()
+        include_id = self.wmeta.properties.get("command_id_arg", "false").lower()
         return include_id == "true"
 
     def _code_define_callback_args(self, cmd_pname, cmd):
@@ -1203,6 +1195,7 @@ class TKMenuitem(BuilderObject):
             usercb = f"{self.wmeta.identifier}_cmd"
         return usercb
 
+    # pylint:disable=unused-argument
     def _code_connect_item_command(self, cmd_pname, cmd, cbname):
         lines = []
         if cbname != self._realcb:
@@ -1216,10 +1209,7 @@ class TKMenuitem(BuilderObject):
     def _code_connect_command(self, cmd_pname, cmd, cbname):
         if self.itemtype != "submenu":
             return self._code_connect_item_command(cmd_pname, cmd, cbname)
-        else:
-            return super(TKMenuitem, self)._code_connect_command(
-                cmd_pname, cmd, cbname
-            )
+        return super()._code_connect_command(cmd_pname, cmd, cbname)
 
     def code_connect_commands(self):
         # Do nothing here because we already called in realize method.
@@ -1266,9 +1256,7 @@ class TKMenuitemSubmenu(TKMenuitem):
         "postcommand",
     )
     OPTIONS_CUSTOM = ("specialmenu",)
-    properties = tuple(
-        set(OPTIONS_STANDARD + OPTIONS_SPECIFIC + OPTIONS_CUSTOM)
-    )
+    properties = tuple(set(OPTIONS_STANDARD + OPTIONS_SPECIFIC + OPTIONS_CUSTOM))
     # ro_properties = ('specialmenu', )
     command_properties = ("postcommand", "tearoffcommand")
 
@@ -1280,22 +1268,18 @@ class TKMenuitemSubmenu(TKMenuitem):
         master = parent.get_child_master()
         self._setup_item_index(parent)
 
-        menu_properties = dict(
-            (k, v)
-            for k, v in self.wmeta.properties.items()
-            if k in TKMenu.properties
-        )
+        menu_properties = {
+            k: v for k, v in self.wmeta.properties.items() if k in TKMenu.properties
+        }
         self._setup_item_properties(menu_properties)
         submenu_name = self.wmeta.properties.get("specialmenu", None)
         if submenu_name is None:
             submenu_name = str(self.wmeta.identifier).lower()
         menu_properties["name"] = submenu_name
 
-        item_properties = dict(
-            (k, v)
-            for k, v in self.wmeta.properties.items()
-            if k in TKMenuitem.properties
-        )
+        item_properties = {
+            k: v for k, v in self.wmeta.properties.items() if k in TKMenuitem.properties
+        }
         self._setup_item_properties(item_properties)
 
         self.widget = submenu = TKMenu.class_(master, **menu_properties)
@@ -1303,15 +1287,15 @@ class TKMenuitemSubmenu(TKMenuitem):
         master.add(tk.CASCADE, **item_properties)
         return self.widget
 
-    def configure(self):
+    def configure(self, target=None):
         pass
 
     def layout(self, target=None, *, forget=False):
         pass
 
-    def _connect_command(self, cpname, callback):
+    def _connect_command(self, cmd_pname, callback):
         # suported commands: tearoffcommand, postcommand
-        kwargs = {cpname: callback}
+        kwargs = {cmd_pname: callback}
         self.widget.configure(**kwargs)
 
     #
@@ -1341,7 +1325,7 @@ class TKMenuitemSubmenu(TKMenuitem):
 
         mpbag = []
         for pname in kw_properties:
-            line = "{0}={1}".format(pname, code_bag[pname])
+            line = f"{pname}={code_bag[pname]}"
             mpbag.append(line)
         mprops = ""
         if mpbag:
@@ -1362,21 +1346,19 @@ class TKMenuitemSubmenu(TKMenuitem):
             lines.extend(code_bag[pname])
 
         pbag = []
-        prop = "menu={0}".format(self.code_identifier())
+        prop = f"menu={self.code_identifier()}"
         pbag.append(prop)
         for pname in kw_properties:
-            line = "{0}={1}".format(pname, code_bag[pname])
+            line = f"{pname}={code_bag[pname]}"
             pbag.append(line)
         props = ""
         if pbag:
-            props = ", {0}".format(", ".join(pbag))
+            props = f", {', '.join(pbag)}"
 
         # creation
-        line = "{0} = tk.Menu({1}{2})".format(
-            self.code_identifier(), masterid, mprops
-        )
+        line = f"{self.code_identifier()} = tk.Menu({masterid}{mprops})"
         lines.append(line)
-        line = "{0}.add(tk.CASCADE{1})".format(masterid, props)
+        line = f"{masterid}.add(tk.CASCADE{props})"
         lines.append(line)
 
         return lines

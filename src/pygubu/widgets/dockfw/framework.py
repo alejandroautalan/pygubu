@@ -1,24 +1,21 @@
-import tkinter as tk
-import tkinter.ttk as ttk
+# pylint: disable=too-few-public-methods,protected-access
 import logging
+import tkinter as tk
+from tkinter import ttk
 
 from pygubu.utils.widget import iter_to_toplevel
 from pygubu.widgets.dockfw.slotframe import SlotIndicator
 
-
 logger = logging.getLogger(__name__)
 
 
-class IDockFrame:
-    ...
+class IDockFrame: ...
 
 
-class IDockPane:
-    ...
+class IDockPane: ...
 
 
-class IDockWidget:
-    ...
+class IDockWidget: ...
 
 
 def tab_below_mouse(noteb: ttk.Notebook, rootx: int, rooty: int):
@@ -74,9 +71,7 @@ class DockingFramework:
             if isinstance(w, ttk.Notebook) and widget is None:
                 selected = None
                 if event.type == tk.EventType.ButtonPress:
-                    tab_clicked = w.tk.call(
-                        w._w, "identify", "tab", event.x, event.y
-                    )
+                    tab_clicked = w.tk.call(w._w, "identify", "tab", event.x, event.y)
                     if isinstance(tab_clicked, int):
                         tab_id = w.tabs()[tab_clicked]
                         selected = w.nametowidget(tab_id)
@@ -116,9 +111,7 @@ class DockingFramework:
         # If drag ends in a menu, a key error is produced.
         widget_below = None
         try:
-            widget_below = event.widget.winfo_containing(
-                event.x_root, event.y_root
-            )
+            widget_below = event.widget.winfo_containing(event.x_root, event.y_root)
         except KeyError:
             pass
         if not widget_below:
@@ -126,10 +119,7 @@ class DockingFramework:
 
         cls.get_targets_below_mouse(event)
         if cls.bmouse_dpane is not None and cls.curr_dpane != cls.bmouse_dpane:
-            if (
-                cls.curr_dpane is not None
-                and cls.curr_dpane != cls.curr_dock.main_pane
-            ):
+            if cls.curr_dpane is not None and cls.curr_dpane != cls.curr_dock.main_pane:
                 cls.curr_dpane.indicators_visible(False)
             cls.curr_dpane = cls.bmouse_dpane
             cls.curr_dpane.indicators_visible(True)
@@ -177,14 +167,9 @@ class DockingFramework:
     @classmethod
     def _handle_nootbook(cls, event, widget_below, show_cursor):
         if cls.bmouse_dwidget and isinstance(widget_below, ttk.Notebook):
-            tab_clicked = tab_below_mouse(
-                widget_below, event.x_root, event.y_root
-            )
+            tab_clicked = tab_below_mouse(widget_below, event.x_root, event.y_root)
             if cls.bmouse_dwidget == cls.source_dwidget:
-                if (
-                    tab_clicked is not None
-                    and tab_clicked != cls.source_tab_clicked
-                ):
+                if tab_clicked is not None and tab_clicked != cls.source_tab_clicked:
                     show_cursor = show_cursor = cls.cursor_tab_target
             elif tab_clicked is not None:
                 show_cursor = cls.cursor_tab_target
@@ -212,9 +197,7 @@ class DockingFramework:
         widget_below = None
         # If drag ends in a menu, a key error is produced.
         try:
-            widget_below = event.widget.winfo_containing(
-                event.x_root, event.y_root
-            )
+            widget_below = event.widget.winfo_containing(event.x_root, event.y_root)
         except KeyError:
             pass
         dock = cls.source_dwidget.maindock
@@ -227,19 +210,13 @@ class DockingFramework:
             )
             relative_to = "pane" if isinstance(target, IDockPane) else "widget"
             if relative_to == "pane":
-                dock._move_into_pane_side(
-                    cls.source_dwidget, cls.curr_dpane, side
-                )
+                dock._move_into_pane_side(cls.source_dwidget, cls.curr_dpane, side)
             else:
-                dock._move_to_widget_side(
-                    cls.source_dwidget, cls.curr_dwidget, side
-                )
+                dock._move_to_widget_side(cls.source_dwidget, cls.curr_dwidget, side)
             return
         if cls.curr_dwidget and isinstance(widget_below, ttk.Notebook):
             move_inside = True
-            tab_below = tab_below_mouse(
-                widget_below, event.x_root, event.y_root
-            )
+            tab_below = tab_below_mouse(widget_below, event.x_root, event.y_root)
             if tab_below is None:
                 # No move
                 logger.debug("No move posible.")

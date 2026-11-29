@@ -1,16 +1,13 @@
 """No UI forms"""
 
-from .forms import FormBase
-from .widgets import FieldWidget
-from .fields import (
-    CharField as CharFieldBase,
-    IntegerField as IntegerFieldBase,
-    ChoiceField as ChoiceFieldBase,
-)
+# from .fields import CharField as CharFieldBase
+# from .fields import ChoiceField as ChoiceFieldBase
+# from .fields import IntegerField as IntegerFieldBase
+# from .forms import FormBase
+from .widget import FieldWidget
 
-
-class Form(FormBase):
-    pass
+# class Form(FormBase):
+#     pass
 
 
 class NoUIWidget(FieldWidget):
@@ -25,18 +22,18 @@ class NoUIWidget(FieldWidget):
         return self._value
 
     def wmark_invalid(self, state: bool):
-        print(f"Field {self._field.fname} invalid: {state}")
+        print(f"Field {self.field_name} invalid: {state}")
 
     def wis_disabled(self) -> bool:
         return False
 
 
-class CharField(CharFieldBase, NoUIWidget):
-    pass
+# class CharField(CharFieldBase, NoUIWidget):
+#    pass
 
 
-class IntegerField(IntegerFieldBase, NoUIWidget):
-    pass
+# class IntegerField(IntegerFieldBase, NoUIWidget):
+#     pass
 
 
 # class NoUIChoiceWidget(NoUIWidget, ChoiceWidget):

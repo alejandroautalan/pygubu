@@ -1,10 +1,10 @@
 import logging
 import math
 import tkinter as tk
-from .exceptions import ImageFormatNotSupportedError, StockImageException
-from .registry import StockRegistry, StockItem
-from .config import _img_notsupported, _img_notfound
 
+from .config import _img_notfound, _img_notsupported
+from .exceptions import ImageFormatNotSupportedError, StockImageException
+from .registry import StockItem, StockRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -14,16 +14,12 @@ class StockImageCache:
     IMAGE_NOT_FOUND = "img_not_found"
     BASELINE = 1.33398982438864281
 
-    def __init__(
-        self, tkroot, registry: StockRegistry, *, auto_scaling: bool = False
-    ):
+    def __init__(self, tkroot, registry: StockRegistry, *, auto_scaling: bool = False):
         self.tkroot = tkroot
         self.registry: StockRegistry = registry
         self._cached = {}
         if not registry.is_registered(self.IMAGE_NOT_SUPPORTED):
-            self.register_from_data(
-                self.IMAGE_NOT_SUPPORTED, "gif", _img_notsupported
-            )
+            self.register_from_data(self.IMAGE_NOT_SUPPORTED, "gif", _img_notsupported)
         if not registry.is_registered(self.IMAGE_NOT_FOUND):
             self.register_from_data(self.IMAGE_NOT_FOUND, "gif", _img_notfound)
         self.auto_scaling = auto_scaling
@@ -43,6 +39,7 @@ class StockImageCache:
     def register_from_package(self, image_id, fpath):
         self.registry.register_from_package(image_id, fpath)
 
+    # pylint:disable=redefined-builtin
     def register_from_data(self, image_id, format, data):
         """Register a image data using image_id"""
         self.registry.register_from_data(image_id, format, data)
@@ -51,7 +48,7 @@ class StockImageCache:
         """Register an already created image using image_id"""
 
         if image_id in self._cached:
-            logger.warning("Warning, replacing resource {0}", image_id)
+            logger.warning("Warning, replacing resource %s", image_id)
         self._cached[image_id] = image
         logger.info("data registered as %s", image_id)
 
@@ -68,9 +65,7 @@ class StockImageCache:
     def register_all_from_pkg(
         self, pkg, prefix=None, ext=None, recurse=False, fullname_key=False
     ):
-        self.registry.register_all_from_pkg(
-            pkg, prefix, ext, recurse, fullname_key
-        )
+        self.registry.register_all_from_pkg(pkg, prefix, ext, recurse, fullname_key)
 
     def get(self, image_id, custom_loader=None):
         """Get image previously registered with key image_id.
@@ -83,11 +78,11 @@ class StockImageCache:
         if self.registry.is_registered(image_id):
             img = self._load_image(image_id, custom_loader)
             return img
-        else:
-            raise StockImageException(f"StockImage: {image_id} not registered.")
+        raise StockImageException(f"StockImage: {image_id} not registered.")
 
     def _setup_root(self):
         if self.tkroot is None:
+            # pylint:disable=protected-access
             self.tkroot = tk._get_default_root()
 
     def _load_image(self, image_id, custom_loader=None):

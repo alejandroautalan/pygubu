@@ -18,5 +18,3 @@ class ReusableImageMixin:
 
 class PhotoImageReusable(ReusableImageMixin, tk.PhotoImage):
     """PhotoImage class to keep image names in tcl."""
-
-    ...

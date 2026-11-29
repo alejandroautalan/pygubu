@@ -1,7 +1,5 @@
-import os
-from typing import List
 from pygubu.api.v1 import BuilderLoaderPlugin
-from pygubu.i18n import _
+
 from ._config import nspygubu
 
 
@@ -45,9 +43,7 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
             nspygubu.forms.pygubuwidget.FontInput,
             nspygubu.forms.pygubuwidget.ColorInput,
         ),
-        "pygubu.plugins.pygubu.forms.tkwidget_bo": (
-            nspygubu.forms.tkwidget.Text,
-        ),
+        "pygubu.plugins.pygubu.forms.tkwidget_bo": (nspygubu.forms.tkwidget.Text,),
         "pygubu.plugins.pygubu.forms.ttkwidget_bo": (
             nspygubu.forms.ttkwidget.FrameFormBuilder,
             nspygubu.forms.ttkwidget.Label,
@@ -57,9 +53,7 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
             nspygubu.forms.ttkwidget.Checkbutton,
         ),
         "pygubu.plugins.pygubu.gridframebo": (nspygubu.widgets.GridFrame,),
-        "pygubu.plugins.pygubu.hideableframe_bo": (
-            nspygubu.widgets.hideableframe,
-        ),
+        "pygubu.plugins.pygubu.hideableframe_bo": (nspygubu.widgets.hideableframe,),
         "pygubu.plugins.pygubu.packframebo": (nspygubu.widgets.PackFrame,),
         "pygubu.plugins.pygubu.pathchooserinput_bo": (
             nspygubu.builder_old.pathchooserinput,
@@ -94,7 +88,7 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
         return "pygubu"
 
     @classmethod
-    def get_dependencies(cls) -> List[str]:
+    def get_dependencies(cls) -> list[str]:
         """Return a list of required plugins UID."""
         return ["pygubu_tk", "pygubu_ttk"]
 
@@ -102,7 +96,7 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
         return True
 
     def get_all_modules(self):
-        return [m for m in self.module_map.keys()]
+        return [*self.module_map.keys()]
 
     def get_module_for(self, identifier: str) -> str:
         for module, identifiers in self.module_map.items():
@@ -111,13 +105,14 @@ class PygubuWidgetsLoader(BuilderLoaderPlugin):
         return None
 
     def can_load(self, identifier: str) -> bool:
-        for module, builders in self.module_map.items():
+        for builders in self.module_map.values():
             if identifier in builders:
                 return True
         return False
 
     def get_designer_plugin(self):
         """Load class that implements IDesignerPlugin"""
+        # pylint: disable=import-outside-toplevel
         from .designer.designerplugin import PygubuDesignerPlugin
 
         return PygubuDesignerPlugin()

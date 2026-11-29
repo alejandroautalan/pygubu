@@ -1,7 +1,5 @@
-# encoding: utf-8
-import tkinter as tk
-import tkinter.ttk as ttk
-from tkinter import filedialog
+# pylint: disable=no-member
+from tkinter import filedialog, ttk
 
 
 class PathChooserBase:
@@ -224,7 +222,7 @@ class PathChooserInput(PathChooserBase, ttk.Frame):
         if key in ("Return", "KP_Enter"):
             self._generate_changed_event()
 
-    def __on_focus_out(self, event):
+    def __on_focus_out(self, _event):
         self._generate_changed_event()
 
 

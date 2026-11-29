@@ -1,19 +1,10 @@
-import tkinter as tk
-import math
+# pylint:disable=too-many-lines,too-many-locals,too-many-statements
 from ..image.photodraw import Draw
 from ..image.svgimage import HAS_SVG_SUPPORT, photo_from_svgdata
 from .config import (
-    PRIMARY,
-    SECONDARY,
-    SUCCESS,
-    INFO,
-    WARNING,
-    DANGER,
-    LIGHT,
     DARK,
-    TTK_CLAM,
-    TTK_ALT,
-    TTK_DEFAULT,
+    LIGHT,
+    PRIMARY,
 )
 
 
@@ -80,9 +71,7 @@ class AssetCreatorFromDraw(_AssetCreator):
         draw = Draw(self.tk_master)
         canvas = draw.canvas_new(width=w, height=h)
         draw.rectangle(chunk * 2 + pad, pad, chunk * 3, chunk, fill=color)
-        draw.rectangle(
-            chunk * 2 + pad, chunk + pad, chunk * 3, chunk * 2, fill=color
-        )
+        draw.rectangle(chunk * 2 + pad, chunk + pad, chunk * 3, chunk * 2, fill=color)
         draw.rectangle(
             chunk * 2 + pad,
             chunk * 2 + pad,
@@ -90,12 +79,8 @@ class AssetCreatorFromDraw(_AssetCreator):
             chunk * 3,
             fill=color,
         )
-        draw.rectangle(
-            chunk + pad, chunk + pad, chunk * 2, chunk * 2, fill=color
-        )
-        draw.rectangle(
-            chunk + pad, chunk * 2 + pad, chunk * 2, chunk * 3, fill=color
-        )
+        draw.rectangle(chunk + pad, chunk + pad, chunk * 2, chunk * 2, fill=color)
+        draw.rectangle(chunk + pad, chunk * 2 + pad, chunk * 2, chunk * 3, fill=color)
         draw.rectangle(pad, chunk * 2 + pad, chunk, chunk * 3, fill=color)
         self.theme_images[canvas.name] = canvas
         return canvas.name
@@ -122,9 +107,7 @@ class AssetCreatorFromDraw(_AssetCreator):
         off_border = self.colorutil.make_transparent(
             0.4, self.colors.fg, self.colors.bg
         )
-        disabled = self.colorutil.make_transparent(
-            0.3, self.colors.fg, self.colors.bg
-        )
+        disabled = self.colorutil.make_transparent(0.3, self.colors.fg, self.colors.bg)
 
         if self.is_light_theme:
             if colorname == LIGHT:
@@ -137,9 +120,7 @@ class AssetCreatorFromDraw(_AssetCreator):
         x1 = y1 = 1
         x2 = y2 = 133
         stroke = 16
-        draw.circle(
-            x1, y1, x2, y2, fill=off_fill, outline=off_border, stroke=stroke
-        )
+        draw.circle(x1, y1, x2, y2, fill=off_fill, outline=off_border, stroke=stroke)
         scale_factor = size[0] / canvas_size
         off_img = draw.canvas_scale(scale_factor)
         off_name = off_img.name
@@ -172,9 +153,7 @@ class AssetCreatorFromDraw(_AssetCreator):
         # radio disabled
         draw.canvas_blank()
         stroke_3 = 10
-        draw.circle(
-            x1, y1, x2, y2, outline=disabled, stroke=stroke_3, fill=off_fill
-        )
+        draw.circle(x1, y1, x2, y2, outline=disabled, stroke=stroke_3, fill=off_fill)
         disabled_img = draw.canvas_scale(scale_factor)
         disabled_name = disabled_img.name
         self.theme_images[disabled_name] = disabled_img
@@ -260,9 +239,7 @@ class AssetCreatorFromDraw(_AssetCreator):
                 track_color = self.colors.light
         else:
             disabled_color = self.colors.selectbg
-            track_color = self.colorutil.update_hsv(
-                self.colors.selectbg, vd=-0.2
-            )
+            track_color = self.colorutil.update_hsv(self.colors.selectbg, vd=-0.2)
 
         if any([colorname is None, not colorname]):
             normal_color = self.colors.primary
@@ -313,15 +290,11 @@ class AssetCreatorFromDraw(_AssetCreator):
             return img
 
         # vertical track ??
-        h_track_img = create_image(
-            self.builder.scale_size((40, 5)), track_color
-        )
+        h_track_img = create_image(self.builder.scale_size((40, 5)), track_color)
         h_track_name = h_track_img.name
 
         # horizontal track ??
-        v_track_img = create_image(
-            self.builder.scale_size((5, 40)), track_color
-        )
+        v_track_img = create_image(self.builder.scale_size((5, 40)), track_color)
         v_track_name = v_track_img.name
 
         return (
@@ -534,9 +507,7 @@ class AssetCreatorFromDraw(_AssetCreator):
 
         draw = Draw(self.tk_master)
         # calculate value of the light color
-        brightness = self.colorutil.rgb_to_hsv(
-            *self.colorutil.hex_to_rgb(barcolor)
-        )[2]
+        brightness = self.colorutil.rgb_to_hsv(*self.colorutil.hex_to_rgb(barcolor))[2]
         if brightness < 0.4:
             value_delta = 0.3
         elif brightness > 0.8:
@@ -544,9 +515,7 @@ class AssetCreatorFromDraw(_AssetCreator):
         else:
             value_delta = 0.1
 
-        barcolor_light = self.colorutil.update_hsv(
-            barcolor, sd=-0.2, vd=value_delta
-        )
+        barcolor_light = self.colorutil.update_hsv(barcolor, sd=-0.2, vd=value_delta)
 
         # horizontal progressbar
         canvas_size = 100
@@ -635,9 +604,7 @@ class AssetCreatorFromDraw(_AssetCreator):
 
         # toggle on
         draw.canvas_blank()
-        draw.rectangle(
-            1, 1, 225, 129, outline=on_border, stroke=stroke6, fill=on_fill
-        )
+        draw.rectangle(1, 1, 225, 129, outline=on_border, stroke=stroke6, fill=on_fill)
         draw.rectangle(20, 20, 110, 110, fill=on_indicator)
         draw.canvas_rotate(180)
         on_img = draw.canvas_scale(sfw, sfh)
@@ -818,18 +785,14 @@ class AssetCreatorFromDraw(_AssetCreator):
 
         def vrounded_rect(color):
             draw_v.canvas_blank()
-            draw_v.rounded_rectangle(
-                0, 0, vw - 1, vh - 1, radio=vradius, fill=color
-            )
+            draw_v.rounded_rectangle(0, 0, vw - 1, vh - 1, radio=vradius, fill=color)
             img = draw_v.canvas_scale(vsfw, vsfh)
             self.theme_images[img.name] = img
             return img.name
 
         def hrounded_rect(color):
             draw_h.canvas_blank()
-            draw_h.rounded_rectangle(
-                0, 0, hw - 1, hh - 1, radio=hradius, fill=color
-            )
+            draw_h.rounded_rectangle(0, 0, hw - 1, hh - 1, radio=hradius, fill=color)
             img = draw_h.canvas_scale(hsfw, hsfh)
             self.theme_images[img.name] = img
             return img.name
@@ -869,22 +832,22 @@ class AssetCreatorFromSVG(_AssetCreator):
 
         template_h = """<svg xmlns="http://www.w3.org/2000/svg" width="20" height="2" viewBox="0 0 20 2">
 <rect id="r1" width="100%" height="100%" x="0" y="0" fill="white" style="fill: var(--bgcolor);" />
-</svg>"""
+</svg>"""  # noqa:E501
         template_v = """<svg xmlns="http://www.w3.org/2000/svg" width="2" height="20" viewBox="0 0 2 20">
   <rect id="r1" width="100%" height="100%" x="0" y="0" fill="white" style="fill: var(--bgcolor);" />
-</svg>"""
+</svg>"""  # noqa:E501
 
         steps = [
             (
                 template_h,
-                dict(scaletowidth=w),
+                {"scaletowidth": w},
             ),
             (
                 template_v,
-                dict(scaletoheight=w),
+                {"scaletoheight": w},
             ),
         ]
-        color_bag = dict(bgcolor=color)
+        color_bag = {"bgcolor": color}
         imagelist = []
         for template, args in steps:
             svgdata = self.replace_vars(template, color_bag)
@@ -904,8 +867,8 @@ class AssetCreatorFromSVG(_AssetCreator):
     <rect width="3" height="3" x="6" y="11" />
     <rect width="3" height="3" x="11" y="11" />
   </g>
-</svg>"""
-        svgdata = self.replace_vars(sizegrip, dict(bgcolor=color))
+</svg>"""  # noqa:E501
+        svgdata = self.replace_vars(sizegrip, {"bgcolor": color})
         width = self.builder.scale_size(16)
         img = photo_from_svgdata(svgdata, scaletowidth=width)
         self.theme_images[img.name] = img
@@ -916,12 +879,12 @@ class AssetCreatorFromSVG(_AssetCreator):
     <circle id="container" r="8" cx="8" cy="8" style="fill: var(--container_color);" />
     <circle id="indicator" r="6" cx="8" cy="8" fill="white" style="fill: var(--indicator_color);" />
 </svg>
-"""
+"""  # noqa:E501
         rb_selected = """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
     <circle id="container" r="8" cx="8" cy="8" opacity="1" fill="black" style="fill: var(--container_color);" />
     <circle id="indicator" r="4" cx="8" cy="8" fill="white" style="fill: var(--indicator_color);" />
 </svg>
-"""
+"""  # noqa:E501
         prime_color = self.colors.get_color(colorname)
         on_fill = self.colors.selectfg
         off_fill = self.colors.bg
@@ -930,34 +893,32 @@ class AssetCreatorFromSVG(_AssetCreator):
         off_border = self.colorutil.make_transparent(
             0.4, self.colors.fg, self.colors.bg
         )
-        disabled = self.colorutil.make_transparent(
-            0.3, self.colors.fg, self.colors.bg
-        )
+        disabled = self.colorutil.make_transparent(0.3, self.colors.fg, self.colors.bg)
 
         if self.is_light_theme and colorname == LIGHT:
             on_indicator = self.colors.dark
 
         # radio off
-        colormap = dict(container_color=off_border, indicator_color=off_fill)
+        colormap = {"container_color": off_border, "indicator_color": off_fill}
         svgdata = self.replace_vars(rb, colormap)
         off_img = photo_from_svgdata(svgdata, scaletowidth=size)
         self.theme_images[off_img.name] = off_img
 
         # radio on
-        colormap = dict(container_color=on_indicator, indicator_color=on_fill)
+        colormap = {"container_color": on_indicator, "indicator_color": on_fill}
         if self.is_light_theme and colorname == LIGHT:
-            colormap = dict(
-                container_color=self.colors.light,
-                indicator_color=self.colors.dark,
-            )
+            colormap = {
+                "container_color": self.colors.light,
+                "indicator_color": self.colors.dark,
+            }
         svgdata = self.replace_vars(rb_selected, colormap)
         on_img = photo_from_svgdata(svgdata, scaletowidth=size)
         self.theme_images[on_img.name] = on_img
 
         # radio on/disabled
-        colormap = dict(container_color=off_border, indicator_color=disabled)
+        colormap = {"container_color": off_border, "indicator_color": disabled}
         if self.is_light_theme and colorname == LIGHT:
-            colormap = dict(container_color=off_fill, indicator_color=disabled)
+            colormap = {"container_color": off_fill, "indicator_color": disabled}
         svgdata = self.replace_vars(rb_selected, colormap)
         on_dis_img = photo_from_svgdata(svgdata, scaletowidth=size)
         self.theme_images[on_dis_img.name] = on_dis_img
@@ -965,7 +926,7 @@ class AssetCreatorFromSVG(_AssetCreator):
         # if colorname == LIGHT and self.is_light_theme:
 
         # radio disabled
-        colormap = dict(container_color=off_border, indicator_color=disabled)
+        colormap = {"container_color": off_border, "indicator_color": disabled}
         svgdata = self.replace_vars(rb, colormap)
         disabled_img = photo_from_svgdata(svgdata, scaletowidth=size)
         self.theme_images[disabled_img.name] = disabled_img
@@ -975,13 +936,13 @@ class AssetCreatorFromSVG(_AssetCreator):
     def create_scrollbar_assets(self, thumbcolor, pressed, active):
         hsb = """<svg xmlns="http://www.w3.org/2000/svg" width="30" height="10">
     <rect width="30" height="10" fill="white" style="fill: var(--bgcolor);" />
-</svg>"""
+</svg>"""  # noqa:E501
         vsb = """<svg xmlns="http://www.w3.org/2000/svg" width="10" height="30">
     <rect width="10" height="30" fill="white" style="fill: var(--bgcolor);" />
-</svg>"""
+</svg>"""  # noqa:E501
         size = self.builder.scale_size(30)
-        hargs = dict(scaletowidth=size)
-        vargs = dict(scaletoheight=size)
+        hargs = {"scaletowidth": size}
+        vargs = {"scaletoheight": size}
         steps = [
             (hsb, thumbcolor, hargs),
             (hsb, pressed, hargs),
@@ -992,7 +953,7 @@ class AssetCreatorFromSVG(_AssetCreator):
         ]
         imagelist = []
         for template, color, args in steps:
-            svgdata = self.replace_vars(template, dict(bgcolor=color))
+            svgdata = self.replace_vars(template, {"bgcolor": color})
             image = photo_from_svgdata(svgdata, **args)
             self.theme_images[image.name] = image
             imagelist.append(image.name)
@@ -1002,13 +963,13 @@ class AssetCreatorFromSVG(_AssetCreator):
     def create_round_scrollbar_assets(self, thumbcolor, pressed, active):
         hsb = """<svg xmlns="http://www.w3.org/2000/svg" width="30" height="10">
     <rect width="30" height="10" fill="white" rx="5" style="fill: var(--bgcolor);"/>
-</svg>"""
+</svg>"""  # noqa:E501
         vsb = """<svg xmlns="http://www.w3.org/2000/svg" width="10" height="30">
     <rect width="10" height="30" fill="white" rx="5" style="fill: var(--bgcolor);"/>
-</svg>"""
+</svg>"""  # noqa:E501
         size = self.builder.scale_size(30)
-        hargs = dict(scaletowidth=size)
-        vargs = dict(scaletoheight=size)
+        hargs = {"scaletowidth": size}
+        vargs = {"scaletoheight": size}
         steps = [
             (hsb, thumbcolor, hargs),
             (hsb, pressed, hargs),
@@ -1019,7 +980,7 @@ class AssetCreatorFromSVG(_AssetCreator):
         ]
         imagelist = []
         for template, color, args in steps:
-            svgdata = self.replace_vars(template, dict(bgcolor=color))
+            svgdata = self.replace_vars(template, {"bgcolor": color})
             image = photo_from_svgdata(svgdata, **args)
             self.theme_images[image.name] = image
             imagelist.append(image.name)
@@ -1029,13 +990,13 @@ class AssetCreatorFromSVG(_AssetCreator):
     def create_scale_assets(self, colorname=None, size=14):
         handle = """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
     <circle r="8" cx="8" cy="8" style="fill: var(--bgcolor);"/>
-</svg>"""
+</svg>"""  # noqa:E501
         htrack = """<svg xmlns="http://www.w3.org/2000/svg" width="30" height="16">
     <rect width="30" height="6" x="0" y="5" style="fill: var(--bgcolor);" />
-</svg>"""
+</svg>"""  # noqa:E501
         vtrack = """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="30">
     <rect width="6" height="30" x="5" y="0" style="fill: var(--bgcolor);" />
-</svg>"""
+</svg>"""  # noqa:E501
         size = self.builder.scale_size(size)
 
         if self.is_light_theme:
@@ -1046,9 +1007,7 @@ class AssetCreatorFromSVG(_AssetCreator):
                 track_color = self.colors.light
         else:
             disabled_color = self.colors.selectbg
-            track_color = self.colorutil.update_hsv(
-                self.colors.selectbg, vd=-0.2
-            )
+            track_color = self.colorutil.update_hsv(self.colors.selectbg, vd=-0.2)
 
         if any([colorname is None, not colorname]):
             normal_color = self.colors.primary
@@ -1063,12 +1022,12 @@ class AssetCreatorFromSVG(_AssetCreator):
             (handle, pressed_color, size, {}),
             (handle, hover_color, size, {}),
             (handle, disabled_color, size, {}),
-            (htrack, track_color, 30, dict(scaletowidth=size)),
-            (vtrack, track_color, 30, dict(scaletoheight=size)),
+            (htrack, track_color, 30, {"scaletowidth": size}),
+            (vtrack, track_color, 30, {"scaletoheight": size}),
         ]
         imagelist = []
-        for template, color, size, args in steps:
-            svgdata = self.replace_vars(template, dict(bgcolor=color))
+        for template, color, _size, args in steps:
+            svgdata = self.replace_vars(template, {"bgcolor": color})
             image = photo_from_svgdata(svgdata, **args)
             self.theme_images[image.name] = image
             imagelist.append(image)
@@ -1082,7 +1041,7 @@ class AssetCreatorFromSVG(_AssetCreator):
         <polygon points="0 8 0 16 8 16" />
         <polygon points="0 0 7.5 0 16 9 16 16 15 16 0 1" />
     </g>
-</svg>"""
+</svg>"""  # noqa:E501
         template_v = template_h.replace(
             'id="stripes"', 'id="stripes" transform="rotate(270 8 8)"'
         )
@@ -1093,9 +1052,7 @@ class AssetCreatorFromSVG(_AssetCreator):
             barcolor = self.colors.get_color(colorname)
 
         # calculate value of the light color
-        brightness = self.colorutil.rgb_to_hsv(
-            *self.colorutil.hex_to_rgb(barcolor)
-        )[2]
+        brightness = self.colorutil.rgb_to_hsv(*self.colorutil.hex_to_rgb(barcolor))[2]
         if brightness < 0.4:
             value_delta = 0.3
         elif brightness > 0.8:
@@ -1103,14 +1060,12 @@ class AssetCreatorFromSVG(_AssetCreator):
         else:
             value_delta = 0.1
 
-        barcolor_light = self.colorutil.update_hsv(
-            barcolor, sd=-0.2, vd=value_delta
-        )
+        barcolor_light = self.colorutil.update_hsv(barcolor, sd=-0.2, vd=value_delta)
 
         size = self.builder.scale_size(thickness)
 
         steps = (template_h, template_v)  # (Horizontal, Vertical)
-        color_bag = dict(bgcolor=barcolor_light, stripecolor=barcolor)
+        color_bag = {"bgcolor": barcolor_light, "stripecolor": barcolor}
         imagelist = []
         for template in steps:
             svgdata = self.replace_vars(template, color_bag)
@@ -1126,7 +1081,7 @@ class AssetCreatorFromSVG(_AssetCreator):
     style="fill: var(--bg_fill); stroke: var(--bg_stroke);" />
     <rect id="switch" fill="#afb0b1" width="12" height="12" x="2" y="2"
     style="fill: var(--switch_fill);" />
-</svg>"""
+</svg>"""  # noqa:E501
         template_on = template_off.replace(
             'id="switch"', 'id="switch" transform="rotate(180 16 8)" '
         )
@@ -1163,35 +1118,35 @@ class AssetCreatorFromSVG(_AssetCreator):
         steps = [
             (
                 template_off,
-                dict(
-                    bg_fill=off_fill,
-                    bg_stroke=off_border,
-                    switch_fill=off_indicator,
-                ),
+                {
+                    "bg_fill": off_fill,
+                    "bg_stroke": off_border,
+                    "switch_fill": off_indicator,
+                },
             ),  # toggle off
             (
                 template_on,
-                dict(
-                    bg_fill=on_fill,
-                    bg_stroke=on_border,
-                    switch_fill=on_indicator,
-                ),
+                {
+                    "bg_fill": on_fill,
+                    "bg_stroke": on_border,
+                    "switch_fill": on_indicator,
+                },
             ),  # toggle on
             (
                 template_off,
-                dict(
-                    bg_fill=disabled_fg,
-                    bg_stroke=disabled_fg,
-                    switch_fill=disabled_fg,
-                ),
+                {
+                    "bg_fill": disabled_fg,
+                    "bg_stroke": disabled_fg,
+                    "switch_fill": disabled_fg,
+                },
             ),  # toggle disabled
             (
                 template_on,
-                dict(
-                    bg_fill=off_fill,
-                    bg_stroke=disabled_fg,
-                    switch_fill=disabled_fg,
-                ),
+                {
+                    "bg_fill": off_fill,
+                    "bg_stroke": disabled_fg,
+                    "switch_fill": disabled_fg,
+                },
             ),  # toggle on / disabled
         ]
         imagelist = []
@@ -1209,7 +1164,7 @@ class AssetCreatorFromSVG(_AssetCreator):
     style="fill: var(--bg_fill); stroke: var(--bg_stroke);" />
     <circle id="switch" r="6" cx="8" cy="8" fill="#afb0b1"
     style="fill: var(--switch_fill);" />
-</svg>"""
+</svg>"""  # noqa:E501
         template_on = template_off.replace(
             'id="switch"', 'id="switch" transform="rotate(180 16 8)"'
         )
@@ -1246,35 +1201,35 @@ class AssetCreatorFromSVG(_AssetCreator):
         steps = [
             (
                 template_off,
-                dict(
-                    bg_fill=off_fill,
-                    bg_stroke=off_border,
-                    switch_fill=off_indicator,
-                ),
+                {
+                    "bg_fill": off_fill,
+                    "bg_stroke": off_border,
+                    "switch_fill": off_indicator,
+                },
             ),  # toggle off
             (
                 template_on,
-                dict(
-                    bg_fill=on_fill,
-                    bg_stroke=on_border,
-                    switch_fill=on_indicator,
-                ),
+                {
+                    "bg_fill": on_fill,
+                    "bg_stroke": on_border,
+                    "switch_fill": on_indicator,
+                },
             ),  # toggle on
             (
                 template_off,
-                dict(
-                    bg_fill=disabled_fg,
-                    bg_stroke=disabled_fg,
-                    switch_fill=disabled_fg,
-                ),
+                {
+                    "bg_fill": disabled_fg,
+                    "bg_stroke": disabled_fg,
+                    "switch_fill": disabled_fg,
+                },
             ),  # toggle disabled
             (
                 template_on,
-                dict(
-                    bg_fill=off_fill,
-                    bg_stroke=disabled_fg,
-                    switch_fill=disabled_fg,
-                ),
+                {
+                    "bg_fill": off_fill,
+                    "bg_stroke": disabled_fg,
+                    "switch_fill": disabled_fg,
+                },
             ),  # toggle on / disabled
         ]
         imagelist = []
@@ -1290,19 +1245,19 @@ class AssetCreatorFromSVG(_AssetCreator):
         template_off = """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
     <rect id="bg" width="15" height="15" x="0.5" y="0.5" fill="white" stroke="black" rx="2"
     style="fill: var(--bg_fill); stroke: var(--bg_stroke);" />
-</svg>"""
+</svg>"""  # noqa:E501
         template_on = """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
     <rect id="bg" width="15" height="15" x="0.5" y="0.5" fill="white" stroke="black" rx="2"
     style="fill: var(--bg_fill); stroke: var(--bg_stroke);" />
     <polyline id="mark" fill="none" stroke="black" points="12 4 8 12 4 9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
     style="fill: var(--mark_fill); stroke: var(--mark_fill);" />
-</svg>"""
+</svg>"""  # noqa:E501
         template_alt = """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
     <rect id="bg" width="15" height="15" x="0.5" y="0.5" fill="white" stroke="black" rx="2"
     style="fill: var(--bg_fill); stroke: var(--bg_stroke);" />
     <rect id="mark" width="10" height="2" x="3" y="7"
     style="fill: var(--mark_fill);" />
-</svg>"""
+</svg>"""  # noqa:E501
         prime_color = self.colors.get_color(colorname)
         on_border = prime_color
         on_fill = prime_color
@@ -1326,36 +1281,42 @@ class AssetCreatorFromSVG(_AssetCreator):
 
         size = self.builder.scale_size(16)
         steps = [
-            (template_off, dict(bg_fill=off_fill, bg_stroke=off_border)),  # off
+            (template_off, {"bg_fill": off_fill, "bg_stroke": off_border}),  # off
             (
                 template_on,
-                dict(
-                    bg_fill=on_fill, bg_stroke=on_border, mark_fill=check_color
-                ),
+                {
+                    "bg_fill": on_fill,
+                    "bg_stroke": on_border,
+                    "mark_fill": check_color,
+                },
             ),  # on
             (
                 template_off,
-                dict(bg_fill=disabled_fg, bg_stroke=disabled_fg),
+                {"bg_fill": disabled_fg, "bg_stroke": disabled_fg},
             ),  # disabled
             (
                 template_alt,
-                dict(
-                    bg_fill=on_fill, bg_stroke=on_border, mark_fill=check_color
-                ),
+                {
+                    "bg_fill": on_fill,
+                    "bg_stroke": on_border,
+                    "mark_fill": check_color,
+                },
             ),  # alt
             (
                 template_on,
-                dict(
-                    bg_fill=off_fill, bg_stroke=disabled_fg, mark_fill=off_fill
-                ),
+                {
+                    "bg_fill": off_fill,
+                    "bg_stroke": disabled_fg,
+                    "mark_fill": off_fill,
+                },
             ),  # on disabled
             (
                 template_alt,
-                dict(
-                    bg_fill=disabled_fg,
-                    bg_stroke=disabled_fg,
-                    mark_fill=off_fill,
-                ),
+                {
+                    "bg_fill": disabled_fg,
+                    "bg_stroke": disabled_fg,
+                    "mark_fill": off_fill,
+                },
             ),  # alt disabled
         ]
         imagelist = []

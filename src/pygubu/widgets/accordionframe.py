@@ -1,17 +1,15 @@
-# encoding: UTF-8
 import tkinter as tk
-import tkinter.ttk as ttk
+from tkinter import ttk
 
+IMG_EXPAND = (
+    "R0lGODlhEAAQAIAAAAAAAAAAACH+EUNyZWF0ZWQgd2l0aCBHSU1QACH5BAEKAAEALAAAAAAQABAA"
+    "AAIXjI+py+0P4wK0WprunRo0/VgRJpXmyRQAOw=="
+)
 
-img_expand = """\
-R0lGODlhEAAQAIAAAAAAAAAAACH+EUNyZWF0ZWQgd2l0aCBHSU1QACH5BAEKAAEALAAAAAAQABAA
-AAIXjI+py+0P4wK0WprunRo0/VgRJpXmyRQAOw==
-"""
-
-img_collapse = """\
-R0lGODlhEAAQAIAAAAAAAAAAACH+EUNyZWF0ZWQgd2l0aCBHSU1QACH5BAEKAAEALAAAAAAQABAA
-AAIdjI+pywGtwINHTmpvy3rxnnwQh1mUI52o6rCuWgAAOw==
-"""
+IMG_COLLAPSE = (
+    "R0lGODlhEAAQAIAAAAAAAAAAACH+EUNyZWF0ZWQgd2l0aCBHSU1QACH5BAEKAAEALAAAAAAQABAA"
+    "AAIdjI+pywGtwINHTmpvy3rxnnwQh1mUI52o6rCuWgAAOw=="
+)
 
 
 class AccordionFrame(ttk.Frame):
@@ -29,7 +27,6 @@ class AccordionFrame(ttk.Frame):
 
     def __init__(self, master=None, **kw):
         ttk.Frame.__init__(self, master, **kw)
-        self.__images = None
         self.__groups = {}
         self.columnconfigure(0, weight=1)
         self.img_expand = None
@@ -38,14 +35,11 @@ class AccordionFrame(ttk.Frame):
     def _get_image(self, imgid):
         if imgid == self.EXPAND:
             if self.img_expand is None:
-                self.img_expand = tk.PhotoImage(data=img_expand, master=self)
+                self.img_expand = tk.PhotoImage(data=IMG_EXPAND, master=self)
             return self.img_expand
-        else:
-            if self.img_collapse is None:
-                self.img_collapse = tk.PhotoImage(
-                    data=img_collapse, master=self
-                )
-            return self.img_collapse
+        if self.img_collapse is None:
+            self.img_collapse = tk.PhotoImage(data=IMG_COLLAPSE, master=self)
+        return self.img_collapse
 
     def configure(self, cnf=None, **kw):
         if cnf:
@@ -111,18 +105,16 @@ class AccordionFrame(ttk.Frame):
         return self.__groups[gid][1]
 
     def group_toogle(self, gid):
-        self.__button_clicked(gid)
+        self._toggle_group(gid)
 
     def group_config(self, gid, **kw):
-        btn, frame = self.__groups[gid]
+        btn, _frame = self.__groups[gid]
         label = "label"
         if label in kw:
             btn.configure(text=kw[label])
         expanded = "expanded"
         if expanded in kw:
-            self.after_idle(
-                lambda: self._toggle_group(gid, toggle_to=kw[expanded])
-            )
+            self.after_idle(lambda: self._toggle_group(gid, toggle_to=kw[expanded]))
         compound = "compound"
         if compound in kw:
             btn.configure(compound=kw[compound])

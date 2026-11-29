@@ -1,16 +1,11 @@
-import sys
 import importlib
-import pkgutil
 import logging
+import pkgutil
+from importlib.metadata import entry_points
+
 import pygubu.plugins
 
-from typing import List
-from .plugin_engine import PluginRegistry, IBuilderLoaderPlugin, IDesignerPlugin
-
-if sys.version_info < (3, 10):
-    from importlib_metadata import entry_points
-else:
-    from importlib.metadata import entry_points
+from .plugin_engine import IBuilderLoaderPlugin, IDesignerPlugin, PluginRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -26,8 +21,8 @@ def iter_namespace(ns_pkg):
 
 
 class PluginManager:
-    plugins = []
-    designer_plugins = []
+    plugins: list[IBuilderLoaderPlugin] = []
+    designer_plugins: list[IDesignerPlugin] = []
 
     @classmethod
     def load_plugins(cls):
@@ -44,7 +39,8 @@ class PluginManager:
 
         # Instanciación y Activación con control de fallas en cascada
         activated_instances = []
-        # Diccionario para rastrear la salud de cada plugin por su ID: True (Ok), False (Falló)
+        # Diccionario para rastrear la salud de cada plugin
+        # por su ID: True (Ok), False (Falló)
         plugins_health = {}
 
         for plugin_cls in ordered_plugin_classes:
@@ -57,16 +53,16 @@ class PluginManager:
                 if not plugins_health.get(
                     dep_id, False
                 ):  # Si es False o no existe en el registro exitoso
-                    logger.warning(
-                        f"Skipping activation of '{plugin_id}': Dependency '{dep_id}' is not active or failed."
+                    msg = (
+                        "Skipping activation of '%s': Dependency"
+                        " '%s' is not active or failed."
                     )
+                    logger.warning(msg, plugin_id, dep_id)
                     dependency_failed = True
                     break
 
             if dependency_failed:
-                plugins_health[plugin_id] = (
-                    False  # Se marca como fallido por arrastre
-                )
+                plugins_health[plugin_id] = False  # Se marca como fallido por arrastre
                 continue
 
             # Intentar activar el plugin actual
@@ -77,29 +73,27 @@ class PluginManager:
                 if is_operational:
                     plugins_health[plugin_id] = True
                     activated_instances.append(instance)
-                    logger.info(f"Plugin '{plugin_id}' successfully activated.")
+                    logger.info("Plugin '%s' successfully activated.", plugin_id)
                 else:
                     plugins_health[plugin_id] = False
                     logger.info(
-                        f"The plugin '{plugin_id}' returned False in do_activate()."
+                        "The plugin '%s' returned False in do_activate().", plugin_id
                     )
 
-            except Exception as e:
+            except Exception:  # pylint: disable=broad-exception-caught
                 plugins_health[plugin_id] = False
-                logger.error(
-                    f"Critical exception when activating plugin '{plugin_id}': {e}",
-                    exc_info=True,
+                logger.exception(
+                    "Critical exception when activating plugin '%s'.", plugin_id
                 )
 
         cls.plugins.extend(activated_instances)
 
     @classmethod
-    def _get_ordered_plugins(cls) -> List:
+    def _get_ordered_plugins(cls) -> list:
         """Return a list of plugins sorted by dependency."""
         # Map by UID
         registry_dict = {
-            plugin_cls.get_uid(): plugin_cls
-            for plugin_cls in PluginRegistry.plugins
+            plugin_cls.get_uid(): plugin_cls for plugin_cls in PluginRegistry.plugins
         }
         visited = {}
         ordered_plugin_classes = []
@@ -118,10 +112,13 @@ class PluginManager:
                     if dep_cls:
                         visit(dep_cls)
                     else:
-                        # Si falta la dependencia en el entorno, lo marcamos para no intentar nada
-                        raise ValueError(
-                            f"The plugin '{plugin_id}' depends on '{dep_id}', but it is not installed."
+                        # Si falta la dependencia en el entorno,
+                        # lo marcamos para no intentar nada
+                        msg = (
+                            f"The plugin '{plugin_id}' depends on "
+                            f"'{dep_id}', but it is not installed."
                         )
+                        raise ValueError(msg)
 
                 visited[plugin_id] = "visited"
                 ordered_plugin_classes.append(plugin_cls)
@@ -130,8 +127,8 @@ class PluginManager:
         for plugin in PluginRegistry.plugins:
             try:
                 visit(plugin)
-            except (RuntimeError, ValueError) as e:
-                logger.error(f"Error resolving dependencies: {e}")
+            except (RuntimeError, ValueError):
+                logger.exception("Error resolving dependencies.")
                 # Eliminamos el plugin problemático para que no intente activarse
                 if plugin in ordered_plugin_classes:
                     ordered_plugin_classes.remove(plugin)
@@ -140,9 +137,7 @@ class PluginManager:
     @classmethod
     def builder_plugins(cls):
         return (
-            plugin
-            for plugin in cls.plugins
-            if isinstance(plugin, IBuilderLoaderPlugin)
+            plugin for plugin in cls.plugins if isinstance(plugin, IBuilderLoaderPlugin)
         )
 
     @classmethod
@@ -162,9 +157,7 @@ class PluginManager:
         return builder
 
     @classmethod
-    def get_toplevel_preview_for(
-        cls, builder_uid, widget_id, builder, top_master
-    ):
+    def get_toplevel_preview_for(cls, builder_uid, widget_id, builder, top_master):
         top_preview = None
         for plugin in cls.designer_plugins:
             top_preview = plugin.get_toplevel_preview_for(

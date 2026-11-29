@@ -6,9 +6,7 @@ class IsTrue(Constraint):
     message = "This value should be true."
     true_values = (True, "1", 1)
 
-    def __init__(
-        self, *args, message=None, allow_none=False, true_values=None, **kw
-    ):
+    def __init__(self, *args, message=None, allow_none=False, true_values=None, **kw):
         super().__init__(*args, **kw)
         if message is not None:
             self.message = message

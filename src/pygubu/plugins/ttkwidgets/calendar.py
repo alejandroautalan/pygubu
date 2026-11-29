@@ -1,7 +1,9 @@
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+# pylint:disable=import-error
 from ttkwidgets import Calendar
+
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
 
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 
@@ -17,10 +19,8 @@ class CalendarBO(TTKFrame):
         "selectbackground",
         "selectforeground",
     )
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
-    # FIXME: set all custom properties as readonly, there is a bug in the
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
+    # NOTE: set all custom properties as readonly, there is a bug in the
     # ttkwidgets widget definition.
     ro_properties = TTKFrame.ro_properties + OPTIONS_CUSTOM
 
@@ -30,7 +30,7 @@ class CalendarBO(TTKFrame):
         return super()._process_property_value(pname, value)
 
 
-_builder_uid = f"{_plugin_uid}.Calendar"
+_builder_uid = f"{_plugin_uid}.Calendar"  # pylint:disable=invalid-name
 register_widget(
     _builder_uid, CalendarBO, "Calendar", ("ttk", _designer_tab_label), group=2
 )

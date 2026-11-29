@@ -1,5 +1,4 @@
 import math
-import time
 import tkinter as tk
 
 
@@ -51,18 +50,17 @@ class TkPhotoDraw:
         h = self.canvas.height()
         tmp = self.canvas.copy()
         self.canvas.blank()
-        if angle == 180 or angle == -180:
-            self._tk_call(
-                self.canvas.name, "copy", tmp.name, "-subsample", -1, -1
-            )
+        if angle in (180, -180):
+            self._tk_call(self.canvas.name, "copy", tmp.name, "-subsample", -1, -1)
         elif angle == 90:
             self._rotate_90(bg_color, w, h, tmp)
-        elif angle == -90 or angle == 270:
+        elif angle in (-90, 270):
             self._rotate_270(bg_color, w, h, tmp)
         else:
             self._handle_other_rotations(angle, bg_color, w, h, tmp)
         del tmp
 
+    # pylint:disable=too-many-locals,invalid-name,too-many-statements
     def _handle_other_rotations(self, angle, bg_color, w, h, tmp):
         buf = []
         alpha = []
@@ -101,12 +99,7 @@ class TkPhotoDraw:
                 rgb3 = self._get_img_pixel(tmp, x1, y0)
                 rgb4 = self._get_img_pixel(tmp, x1, y1)
 
-                if (
-                    rgb1 == bg_rgb
-                    or rgb2 == bg_rgb
-                    or rgb3 == bg_rgb
-                    or rgb4 == bg_rgb
-                ):
+                if bg_rgb in (rgb1, rgb2, rgb3, rgb4):
                     alpha.append((i, j))
                 else:
                     r, g, b = rgb1
@@ -125,8 +118,8 @@ class TkPhotoDraw:
                     R = R + r * (1 - dx) * (1 - dy)
                     G = G + g * (1 - dx) * (1 - dy)
                     B = B + b * (1 - dx) * (1 - dy)
-                rgb = (round(R), round(G), round(B))
-                buf.append("#{:02x}{:02x}{:02x}".format(*rgb))
+                r, g, b = (round(R), round(G), round(B))
+                buf.append(f"#{r:02x}{g:02x}{b:02x}")
                 if to_x == -1:
                     to_x = j
             if to_x >= 0:
@@ -147,7 +140,8 @@ class TkPhotoDraw:
                 rgb = self._get_img_pixel(tmp, i, j)
                 if rgb == bg_rgb:
                     alpha.append((i, j))
-                row.append("#{:02x}{:02x}{:02x}".format(*rgb))
+                r, g, b = rgb
+                row.append(f"#{r:02x}{g:02x}{b:02x}")
             buf.append(row)
         self.canvas.config(width=h, height=w)
         self.canvas.put(buf)
@@ -174,7 +168,8 @@ class TkPhotoDraw:
                 rgb = self._get_img_pixel(tmp, i, j)
                 if rgb == bg_rgb:
                     alpha.append((i, j))
-                row.append("#{:02x}{:02x}{:02x}".format(*rgb))
+                r, g, b = rgb
+                row.append(f"#{r:02x}{g:02x}{b:02x}")
             buf.append(row)
         self.canvas.config(width=h, height=w)
         self.canvas.put(buf)
@@ -231,6 +226,7 @@ class TkPhotoDraw:
             border_ink = fill_ink
         return fill_ink, border_ink
 
+    # pylint:disable=too-many-arguments
     def rectangle(self, x1, y1, x2, y2, *, fill=None, outline=None, stroke=1):
         fill_ink, border_ink = self._get_ink(fill, outline)
 
@@ -251,27 +247,20 @@ class TkPhotoDraw:
                     x1 + stroke, y1 + stroke, x2 - stroke, y2 - stroke, fill_ink
                 )
 
+    # pylint:disable=too-many-arguments
     def rounded_rectangle(
         self, x1, y1, x2, y2, *, fill=None, outline=None, stroke=1, radio=0
     ):
         fill_ink, border_ink = self._get_ink(fill, outline)
 
         # left border
-        self._draw_rect_filled(
-            x1, y1 + radio, x1 + stroke, y2 - radio, border_ink
-        )
+        self._draw_rect_filled(x1, y1 + radio, x1 + stroke, y2 - radio, border_ink)
         # right border
-        self._draw_rect_filled(
-            x2 - stroke, y1 + radio, x2, y2 - radio, border_ink
-        )
+        self._draw_rect_filled(x2 - stroke, y1 + radio, x2, y2 - radio, border_ink)
         # top border
-        self._draw_rect_filled(
-            x1 + radio, y1, x2 - radio, y1 + stroke, border_ink
-        )
+        self._draw_rect_filled(x1 + radio, y1, x2 - radio, y1 + stroke, border_ink)
         # bottom border
-        self._draw_rect_filled(
-            x1 + radio, y2 - stroke, x2 - radio, y2, border_ink
-        )
+        self._draw_rect_filled(x1 + radio, y2 - stroke, x2 - radio, y2, border_ink)
 
         if fill:
             # center rectangle
@@ -286,13 +275,6 @@ class TkPhotoDraw:
             self._draw_rect_filled(
                 x1 + radio, y2 - radio, x2 - radio, y2 - stroke, fill_ink
             )
-
-        ix1, iy1, ix2, iy2 = (  # noqa: F841
-            x1 + stroke,
-            y1 + stroke,
-            x2 - stroke,
-            y2 - stroke,
-        )
         diam = radio * 2
         cx1, cy1, cx2, cy2 = (x1, y1, x2, y2)
         cboxes = (
@@ -342,16 +324,10 @@ class TkPhotoDraw:
             for i in range(0, r):
                 a = r if i == 0 else int(math.sqrt(r * r - i * i))  # Pythagoras
                 if i > ir:
-                    self._draw_rect_filled(
-                        x - a, y - i, x + a, y - i + 1, border_ink
-                    )
-                    self._draw_rect_filled(
-                        x - a, y + i, x + a, y + i + 1, border_ink
-                    )
+                    self._draw_rect_filled(x - a, y - i, x + a, y - i + 1, border_ink)
+                    self._draw_rect_filled(x - a, y + i, x + a, y + i + 1, border_ink)
                 else:
-                    ia = (
-                        ir if i == 0 else int(math.sqrt(ir * ir - i * i))
-                    )  # Pythagoras
+                    ia = ir if i == 0 else int(math.sqrt(ir * ir - i * i))  # Pythagoras
                     x1, y1, x2, y2 = (x - a, y - i, x + a, y - i)
                     ix1, iy1, ix2, iy2 = (ix - ia, iy - i, ix + ia, iy - i)
                     self._draw_rect_filled(x1, y1, ix1, iy1 + 1, border_ink)
@@ -368,7 +344,7 @@ class TkPhotoDraw:
 
     def circle_cuadrant(
         self, x1, y1, x2, y2, cuadrant, *, fill=None, outline=None, stroke=1
-    ):
+    ):  # pylint:disable=unused-argument
         """Draw a circle cuadrant
         Circle cuadrants for this function:
         0 - 1
@@ -396,23 +372,14 @@ class TkPhotoDraw:
             if i > ir:
                 # UPPER BORDERS
                 if cuadrant == 0:
-                    self._draw_rect_filled(
-                        x - a, y - i, x, y - i + 1, border_ink
-                    )
-                    pass
+                    self._draw_rect_filled(x - a, y - i, x, y - i + 1, border_ink)
                 if cuadrant == 1:
-                    self._draw_rect_filled(
-                        x, y - i, x + a, y - i + 1, border_ink
-                    )
+                    self._draw_rect_filled(x, y - i, x + a, y - i + 1, border_ink)
                 # BOTTOM BORDERS
                 if cuadrant == 2:
-                    self._draw_rect_filled(
-                        x - a, y + i, x, y + i + 1, border_ink
-                    )
+                    self._draw_rect_filled(x - a, y + i, x, y + i + 1, border_ink)
                 if cuadrant == 3:
-                    self._draw_rect_filled(
-                        x, y + i, x + a, y + i + 1, border_ink
-                    )
+                    self._draw_rect_filled(x, y + i, x + a, y + i + 1, border_ink)
             else:
                 self._handle_lower_i(
                     cuadrant, fill, x, y, fill_ink, border_ink, ir, ix, iy, i, a
@@ -420,7 +387,7 @@ class TkPhotoDraw:
 
     def _handle_lower_i(
         self, cuadrant, fill, x, y, fill_ink, border_ink, ir, ix, iy, i, a
-    ):
+    ):  # pylint:disable=too-many-positional-arguments
         ia = ir if i == 0 else int(math.sqrt(ir * ir - i * i))  # Pythagoras
         x1, y1, x2, y2 = (x - a, y - i, x + a, y - i)
         ix1, iy1, ix2, iy2 = (ix - ia, iy - i, ix + ia, iy - i)
@@ -448,11 +415,13 @@ class TkPhotoDraw:
             if fill:
                 self._draw_rect_filled(x, iy1, ix2, iy2 + 1, fill_ink)
 
+    # pylint:disable=too-many-positional-arguments
     def triangle(self, x1, y1, x2, y2, x3, y3, color):
         self._line(x1, y1, x2, y2, color)
         self._line(x2, y2, x3, y3, color)
         self._line(x3, y3, x1, y1, color)
 
+    # pylint:disable=too-many-positional-arguments
     def triangle_filled(self, x1, y1, x2, y2, x3, y3, color):
         x1, y1, x2, y2, x3, y3 = self._sort_verticesby_y(x1, y1, x2, y2, x3, y3)
         if y2 == y3:
@@ -465,6 +434,7 @@ class TkPhotoDraw:
             self._fill_bottom_flat_tri(x1, y1, x2, y2, newx, newy, color)
             self._fill_top_flat_tri(x2, y2, newx, newy, x3, y3, color)
 
+    # pylint:disable=too-many-positional-arguments
     def _fill_bottom_flat_tri(self, x1, y1, x2, y2, x3, y3, color):
         slope1 = (x2 - x1) / (y2 - y1)
         slope2 = (x3 - x1) / (y3 - y1)
@@ -477,6 +447,7 @@ class TkPhotoDraw:
             hx1 += slope1
             hx2 += slope2
 
+    # pylint:disable=too-many-positional-arguments
     def _fill_top_flat_tri(self, x1, y1, x2, y2, x3, y3, color):
         slope1 = (x3 - x1) / (y3 - y1)
         slope2 = (x3 - x2) / (y3 - y2)
@@ -499,7 +470,7 @@ class TkPhotoDraw:
             for t in self._tripoly(points):
                 self.triangle_filled(*t[0], *t[1], *t[2], color)
         else:
-            raise Exception("Not a convex polygon.")
+            raise RuntimeError("Not a convex polygon.")
 
     def _cross_prod(self, points):
         # A[0][0]  px1 [0][1]  py1
@@ -539,9 +510,8 @@ class TkPhotoDraw:
                 # all adjacent edges are not same
                 if curr * prev < 0:
                     return False
-                else:
-                    # Update curr
-                    prev = curr
+                # Update curr
+                prev = curr
 
         return True
 
@@ -559,9 +529,7 @@ if __name__ == "__main__":
     root.imgs.append(rr)
     draw.rectangle(10, 10, 90, 90, outline="green", stroke=1)
     draw.rectangle(110, 10, 190, 90, fill="lightgreen")
-    draw.rectangle(
-        210, 10, 290, 90, fill="lightgreen", outline="green", stroke=10
-    )
+    draw.rectangle(210, 10, 290, 90, fill="lightgreen", outline="green", stroke=10)
     label = tk.Label(root, image=rr)
     label.pack()
 
@@ -631,15 +599,15 @@ if __name__ == "__main__":
         (85, 35, 90, 31, 97, 30),
         (96, 30, 100, 34, 101, 30),
     ]
-    for x1, y1, x2, y2, x3, y3 in shape:
-        draw.triangle_filled(x1, y1, x2, y2, x3, y3, "brown")
+    for px1, py1, px2, py2, px3, py3 in shape:
+        draw.triangle_filled(px1, py1, px2, py2, px3, py3, "brown")
     label = tk.Label(root, image=rr)
     label.pack()
 
-    points = [[0, 0], [0, 10], [10, 10], [10, 0]]
-    points2 = [(0, 0), (0, 10), (5, 5), (10, 10), (10, 0)]
+    test_points = [[0, 0], [0, 10], [10, 10], [10, 0]]
+    test_points2 = [(0, 0), (0, 10), (5, 5), (10, 10), (10, 0)]
 
-    for p in (points, points2):
+    for p in (test_points, test_points2):
         if draw.is_convex(p):
             print("Yes")
             draw.convex_poly(p, "red")

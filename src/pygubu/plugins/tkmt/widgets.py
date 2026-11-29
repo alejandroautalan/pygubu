@@ -1,27 +1,21 @@
+# pylint:disable=invalid-name
 import os
-import json
 import tkinter as tk
-import TKinterModernThemes as tkmt
-import TKinterModernThemes.WidgetFrame as tkmt_widgets
 
-from pygubu.i18n import _
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-    register_custom_property,
-)
+import TKinterModernThemes as tkmt  # pylint:disable=import-error # noqa:F401
+
+from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.utils.datatrans import ListDTO
+
 from ..tkmt import _designer_tab_label, _plugin_uid
 from .base import (
-    TkmtWidgetBO,
-    WidgetAsMethodBO,
-    CommandProxy,
-    GROUP_ROOT,
     GROUP_CONTAINER,
     GROUP_DISPLAY,
     GROUP_INPUT,
+    GROUP_ROOT,
+    TkmtWidgetBO,
+    WidgetAsMethodBO,
 )
-
 
 running_in_designer = os.getenv("PYGUBU_DESIGNER_RUNNING")
 
@@ -477,7 +471,7 @@ class OptionMenuBO(WidgetAsMethodBO):
         if user_args:
             user_args = self._process_property_value("args", user_args)
         if user_args:
-            for idx, arg in enumerate(user_args):
+            for idx, arg in enumerate(user_args):  # pylint:disable=unused-variable
                 fargs.insert(0, f"arg{idx}")
         return fargs
 

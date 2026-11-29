@@ -9,15 +9,14 @@ Subclass of ttk.Frame and uses grid manager.
 
 UI source file: boxframe.ui
 """
+
 import tkinter as tk
-import tkinter.ttk as ttk
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-)
-from pygubu.widgets.packframe import PackFrame
-from ._config import nspygubu, _section_containers, GCONTAINER
+
+from pygubu.api.v1 import register_widget
 from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+from pygubu.widgets.packframe import PackFrame
+
+from ._config import GCONTAINER, _section_containers, nspygubu
 
 #
 # Builder definition section

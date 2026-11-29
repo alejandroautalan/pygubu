@@ -6,9 +6,7 @@ class NotBlank(Constraint):
     message = "This value should not be blank."
     empty_values = (None, "", [], (), {})
 
-    def __init__(
-        self, *args, message=None, allow_none=False, empty_values=None, **kw
-    ):
+    def __init__(self, *args, message=None, allow_none=False, empty_values=None, **kw):
         super().__init__(*args, **kw)
         if message is not None:
             self.message = message

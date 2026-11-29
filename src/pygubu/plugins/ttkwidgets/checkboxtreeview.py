@@ -1,7 +1,9 @@
-from pygubu.api.v1 import register_widget
-from pygubu.plugins.ttk.ttkstdwidgets import TTKTreeviewBO, TTKTreeviewColumnBO
-from pygubu.plugins.pygubu.scrollbarhelper_bo import TTKSBHelperBO
+# pylint:disable=import-error
 from ttkwidgets.checkboxtreeview import CheckboxTreeview
+
+from pygubu.api.v1 import register_widget
+from pygubu.plugins.pygubu.scrollbarhelper_bo import TTKSBHelperBO
+from pygubu.plugins.ttk.ttkstdwidgets import TTKTreeviewBO, TTKTreeviewColumnBO
 
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 
@@ -11,7 +13,7 @@ class CheckboxTreeviewBO(TTKTreeviewBO):
     allowed_children = ("ttk.Treeview.Column",)
 
 
-_builder_uid = f"{_plugin_uid}.CheckboxTreeview"
+_builder_uid = f"{_plugin_uid}.CheckboxTreeview"  # pylint:disable=invalid-name
 register_widget(
     _builder_uid,
     CheckboxTreeviewBO,

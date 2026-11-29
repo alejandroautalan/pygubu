@@ -1,11 +1,10 @@
 import importlib
-from typing import Optional
-from pygubu.i18n import _
+
 from pygubu.api.v1 import BuilderLoaderPlugin, IDesignerPlugin
+from pygubu.i18n import _
 
-
-_designer_tab_label = _("TkinterMapView")
-_plugin_uid = "tkintermapview"
+_designer_tab_label = _("TkinterMapView")  # pylint: disable=invalid-name
+_plugin_uid = "tkintermapview"  # pylint: disable=invalid-name
 
 
 class TkinterMapViewLoader(BuilderLoaderPlugin, IDesignerPlugin):
@@ -23,7 +22,7 @@ class TkinterMapViewLoader(BuilderLoaderPlugin, IDesignerPlugin):
         spec = importlib.util.find_spec("tkintermapview")
         return spec is not None
 
-    def get_designer_plugin(self) -> Optional[IDesignerPlugin]:
+    def get_designer_plugin(self) -> IDesignerPlugin | None:
         return self
 
     #
@@ -45,7 +44,7 @@ class TkinterMapViewLoader(BuilderLoaderPlugin, IDesignerPlugin):
         """Make widget just display with minimal functionality."""
         if builder_uid.endswith(f"{_plugin_uid}.TkinterMapView"):
 
-            def _no_op(event=None):
+            def _no_op(_event=None):
                 pass
 
             seqlist = (

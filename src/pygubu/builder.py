@@ -1,22 +1,21 @@
-# encoding: utf-8
-import sys
 import importlib
 import logging
+import sys
 import tkinter
 from pathlib import Path
 
 from .component.builderobject import CLASS_MAP, BuilderObject
-from .component.widgetmeta import WidgetMeta
-from .stockimage import StockImage, StockImageException
-from .component.uidefinition import UIDefinition
 from .component.plugin_manager import PluginManager
 from .component.resource import (
-    IDataPool,
-    DictDataPool,
-    ResourceError,
-    PygubuResourcePool,
     ChainedResoucePool,
+    DictDataPool,
+    IDataPool,
+    PygubuResourcePool,
+    ResourceError,
 )
+from .component.uidefinition import UIDefinition
+from .component.widgetmeta import WidgetMeta
+from .stockimage import StockImage, StockImageException
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +25,7 @@ logger = logging.getLogger(__name__)
 #
 
 
-class Builder(object):
+class Builder:  # pylint: disable=too-many-public-methods
     """Allows to build a tk interface from xml definition.
 
     Parameters
@@ -49,7 +48,7 @@ class Builder(object):
         *,
         on_first_object=None,
         image_cache=None,
-        data_pool=None,
+        data_pool: dict | IDataPool | None = None,
     ):
         super().__init__()
         self.uidefinition = UIDefinition(translator=translator)
@@ -68,9 +67,7 @@ class Builder(object):
         else:
             if isinstance(data_pool, dict):
                 data_pool = DictDataPool(data_pool)
-            self.data_pool = ChainedResoucePool(
-                [data_pool, PygubuResourcePool()]
-            )
+            self.data_pool = ChainedResoucePool([data_pool, PygubuResourcePool()])
 
     def get_resource(self, uri: str):
         """Gets a generic resource from the data pool.
@@ -118,8 +115,7 @@ class Builder(object):
         try:
             image = self.image_cache.as_iconbitmap(name)
         except StockImageException:
-            # TODO: notify something here.
-            pass
+            logger.info("Failed to load iconbitmap image '%s'", path)
         return image
 
     def get_variable(self, varname):
@@ -129,8 +125,8 @@ class Builder(object):
     def import_variables(self, container, varnames=None):
         """Helper method to avoid call get_variable for every variable."""
         if varnames is None:
-            for keyword in self.tkvariables:
-                setattr(container, keyword, self.tkvariables[keyword])
+            for vname, vvalue in self.tkvariables.items():
+                setattr(container, vname, vvalue)
         else:
             for keyword in varnames:
                 if keyword in self.tkvariables:
@@ -158,8 +154,8 @@ class Builder(object):
                 #  Swap order
                 vtype, vname = vname, vtype
                 if vtype not in self.TK_VARIABLE_TYPES:
-                    msg = 'Undefined variable type in "{0}"'.format(vname)
-                    raise Exception(msg)
+                    msg = f'Undefined variable type in "{vname}"'
+                    raise ValueError(msg)
         return (vname, vtype)
 
     def create_variable(self, varname, vtype=None):
@@ -220,8 +216,8 @@ class Builder(object):
                 bobject = self._realize(root, wmeta, extra_init_args)
                 widget = bobject.widget
         if widget is None:
-            msg = 'Widget "{0}" not defined.'.format(name)
-            raise Exception(msg)
+            msg = f'Widget "{name}" not defined.'
+            raise RuntimeError(msg)
         return widget
 
     def _import_class(self, builder_id):
@@ -262,7 +258,7 @@ class Builder(object):
             if spec is not None:
                 if "." in _module:
                     # Import module as full path
-                    fullpath, b = _module.rsplit(".", 1)
+                    fullpath, _b = _module.rsplit(".", 1)
                     if fullpath != first_module:
                         targets.append(fullpath)
                 # A single module can contain various widgets
@@ -277,7 +273,7 @@ class Builder(object):
                     module_loaded = True
                     logger.debug("Module %s loaded.", module)
                     break
-                except Exception as e:
+                except Exception as e:  # pylint: disable=broad-exception-caught
                     last_exception = e
 
             self._handle_load_problems(_module, module_loaded, last_exception)
@@ -314,9 +310,7 @@ class Builder(object):
             try:
                 importlib.import_module(modulename)
             except (ModuleNotFoundError, ImportError) as e:
-                logger.error(
-                    "Failed to load custom widget module: %s", str(path)
-                )
+                logger.error("Failed to load custom widget module: %s", str(path))
                 logger.exception(e)
                 raise e
 
@@ -344,9 +338,7 @@ class Builder(object):
 
             self.objects[wmeta.identifier] = parent
 
-            for childmeta in self.uidefinition.widget_children(
-                wmeta.identifier
-            ):
+            for childmeta in self.uidefinition.widget_children(wmeta.identifier):
                 child = self._realize(parent, childmeta)
                 parent.add_child(child)
             parent.configure_children()
@@ -355,9 +347,8 @@ class Builder(object):
             self._post_realize(parent)
 
             return parent
-        else:
-            msg = 'Class "{0}" not mapped'.format(wmeta.classname)
-            raise Exception(msg)
+        msg = f'Class "{wmeta.classname}" not mapped'
+        raise RuntimeError(msg)
 
     def _pre_realize(self, bobject):
         wmeta = bobject.wmeta
@@ -380,7 +371,7 @@ class Builder(object):
         Return a list with the name of the callbacks not connected.
         """
         notconnected = []
-        for wname, builderobj in self.objects.items():
+        for builderobj in self.objects.values():
             missing = builderobj.connect_commands(callbacks_bag)
             if missing is not None:
                 notconnected.extend(missing)
@@ -392,8 +383,7 @@ class Builder(object):
             msg = "Missing callbacks for commands: %s"
             logger.warning(msg, notconnected)
             return notconnected
-        else:
-            return None
+        return None
 
     def forget_unnamed(self):
         """Removes unnamed object from the objects attribute.

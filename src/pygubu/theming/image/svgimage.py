@@ -1,10 +1,11 @@
-import os
+# pylint:disable=import-error,invalid-name
 import importlib.util
-import xml.etree.ElementTree as etree
+import os
 import tkinter as tk
-
+import xml.etree.ElementTree as etree
+from collections.abc import Callable
 from enum import Enum, auto
-from typing import Callable
+
 from pygubu.theming.image.photoreusable import (
     PhotoImageReusable,
     ReusableImageMixin,
@@ -70,16 +71,16 @@ if SVG_BACKEND == SVGBackend.TK9:
 if SVG_BACKEND == SVGBackend.TKSVG:
     import tksvg
 
+    # pylint:disable=too-few-public-methods
     class SvgImageReusable(ReusableImageMixin, tksvg.SvgImage):
         """PhotoImage class to keep image names in tcl."""
-
-        ...
 
 
 if SVG_BACKEND == SVGBackend.CAIROSVG:
     import cairosvg
 
 
+# pylint:disable=too-many-arguments
 def svg2photo(
     source,
     *,
@@ -105,6 +106,7 @@ def svg2photo(
     )
 
 
+# pylint:disable=too-many-arguments,too-many-positional-arguments
 def photo_from_svgdata(
     data: str,
     scaletowidth=None,
@@ -128,11 +130,11 @@ def photo_from_svgdata(
             img_data, scaletowidth, scaletoheight, scale, master, tcl_name
         )
     else:
-        msg = (
+        msg_ = (
             "No SVG image support installed. "
             "Use tk version 9 or install one of: tksvg, cairosvg"
         )
-        raise RuntimeError(msg)
+        raise RuntimeError(msg_)
 
     return tk_image
 
@@ -153,10 +155,14 @@ def tk9_svg2photo(
             photo_format.extend(("-scaletowidth", scaletowidth))
         if scaletoheight:
             photo_format.extend(("-scaletoheight", scaletoheight))
-    params = dict(
-        data=img_data, format=photo_format, name=tcl_name, master=master
+    return PhotoImageReusable(
+        **{
+            "data": img_data,
+            "format": photo_format,
+            "name": tcl_name,
+            "master": master,
+        }
     )
-    return PhotoImageReusable(**params)
 
 
 def tksvg_svg2photo(
@@ -167,7 +173,7 @@ def tksvg_svg2photo(
     master=None,
     tcl_name=None,
 ) -> tk.PhotoImage:
-    params = dict(data=img_data, name=tcl_name, master=master)
+    params = {"data": img_data, "name": tcl_name, "master": master}
     if scale:
         params["scale"] = scale
     else:
@@ -175,6 +181,7 @@ def tksvg_svg2photo(
             params["scaletowidth"] = scaletowidth
         if scaletoheight:
             params["scaletoheight"] = scaletoheight
+    # pylint: disable=possibly-used-before-assignment
     return SvgImageReusable(**params)
 
 
@@ -193,6 +200,8 @@ def cairosvg_svg2photo(
         cairo_params["output_width"] = scaletowidth
     elif scaletoheight:
         cairo_params["output_height"] = scaletoheight
+    # pylint: disable=possibly-used-before-assignment
     png_data = cairosvg.svg2png(img_data, **cairo_params)
-    kw = dict(data=png_data, format="png")
-    return PhotoImageReusable(name=tcl_name, master=master, **kw)
+    return PhotoImageReusable(
+        name=tcl_name, master=master, **{"data": png_data, "format": "png"}
+    )

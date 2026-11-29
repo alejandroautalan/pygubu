@@ -1,8 +1,9 @@
-import tkinter as tk
+# pylint:disable=import-error,invalid-name
+from tkinterweb.subwidgets import ColourSelector, Notebook
 
 from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.plugins.ttk.ttkstdwidgets import TTKNotebookTab
-from tkinterweb.subwidgets import Notebook, ColourSelector
+
 from ..tkinterweb import _designer_tab_label, _plugin_uid
 
 

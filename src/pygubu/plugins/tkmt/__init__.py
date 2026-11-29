@@ -1,10 +1,10 @@
 import importlib
-from pygubu.i18n import _
+
 from pygubu.api.v1 import BuilderLoaderPlugin
+from pygubu.i18n import _
 
-
-_designer_tab_label = _("TkinterModernThemes")
-_plugin_uid = "tkmt"
+_designer_tab_label = _("TkinterModernThemes")  # pylint:disable=invalid-name
+_plugin_uid = "tkmt"  # pylint:disable=invalid-name
 
 
 class TkmthemesLoader(BuilderLoaderPlugin):
@@ -28,16 +28,17 @@ class TkmthemesLoader(BuilderLoaderPlugin):
         return None
 
     def get_all_modules(self):
-        return [m for m in self.module_map.keys()]
+        return [*self.module_map.keys()]
 
     def can_load(self, identifier: str) -> bool:
-        for module, builders in self.module_map.items():
+        for builders in self.module_map.values():
             if identifier in builders:
                 return True
         return False
 
     def get_designer_plugin(self):
         """Load class that implements IDesignerPlugin"""
+        # pylint:disable=import-outside-toplevel
         from .designer.designerplugin import PygubuDesignerPlugin
 
         return PygubuDesignerPlugin()

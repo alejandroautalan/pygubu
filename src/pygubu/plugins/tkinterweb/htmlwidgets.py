@@ -1,9 +1,11 @@
 import tkinter as tk
 
+from tkinterweb import HtmlFrame, HtmlLabel  # pylint:disable=import-error
+
 # from pygubu.i18n import _
 from pygubu.api.v1 import register_widget
-from tkinterweb import HtmlLabel, HtmlFrame
 from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+
 from ..tkinterweb import _designer_tab_label, _plugin_uid
 
 
@@ -15,9 +17,7 @@ class HtmlFrameBO(TTKFrame):
         "vertical_scrollbar",
         "horizontal_scrollbar",
     )
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = OPTIONS_CUSTOM
     virtual_events = (
         "<<DoneLoading>>",
@@ -58,9 +58,7 @@ class HtmlLabelBO(HtmlFrameBO):
     class_ = HtmlLabel
     OPTIONS_CUSTOM = ("messages_enabled", "text")
     properties = (
-        HtmlFrameBO.OPTIONS_STANDARD
-        + HtmlFrameBO.OPTIONS_SPECIFIC
-        + OPTIONS_CUSTOM
+        HtmlFrameBO.OPTIONS_STANDARD + HtmlFrameBO.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     )
     ro_properties = OPTIONS_CUSTOM
 

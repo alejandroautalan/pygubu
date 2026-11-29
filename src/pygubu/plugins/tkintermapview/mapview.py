@@ -1,10 +1,12 @@
-from pygubu.i18n import _
+# pylint:disable=import-error,invalid-name
+from tkintermapview import TkinterMapView
+
 from pygubu.api.v1 import (
     BuilderObject,
-    register_widget,
     register_custom_property,
+    register_widget,
 )
-from tkintermapview import TkinterMapView
+
 from ..tkintermapview import _designer_tab_label, _plugin_uid
 
 
@@ -34,22 +36,21 @@ register_widget(
 )
 
 _none = {}
-# pname, editor, options
 _properties = (
     ("widht", "naturalnumber", _none),
     ("height", "naturalnumber", _none),
     (
         "corner_radius",
         "choice",
-        {"values": [""] + [x for x in range(0, 31)], "state": "readonly"},
+        {"values": [""] + [*range(0, 31)], "state": "readonly"},
     ),
     ("bg_color", "colorentry", _none),
     (
         "max_zoom",
         "choice",
-        {"values": [x for x in range(1, 20)], "state": "readonly"},
+        {"values": [*range(1, 20)], "state": "readonly"},
     ),
 )
 
-for pname, editor, options in _properties:
-    register_custom_property(_builder_uid, pname, editor, **options)
+for prop_name, editor, options in _properties:
+    register_custom_property(_builder_uid, prop_name, editor, **options)

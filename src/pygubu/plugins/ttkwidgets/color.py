@@ -1,9 +1,12 @@
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.tk.tkstdwidgets import TKCanvas
+# pylint:disable=import-error
+from PIL.ImageColor import getrgb
 from ttkwidgets.color import AlphaBar, ColorSquare, GradientBar
 from ttkwidgets.color.functions import rgb_to_hsv
-from PIL.ImageColor import getrgb
+
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.tk.tkstdwidgets import TKCanvas
+
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 
 
@@ -11,9 +14,7 @@ class AlphaBarBO(TKCanvas):
     class_ = AlphaBar
     container = False
     OPTIONS_CUSTOM = ("alpha", "color", "variable")
-    properties = (
-        TKCanvas.OPTIONS_STANDARD + TKCanvas.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TKCanvas.OPTIONS_STANDARD + TKCanvas.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = OPTIONS_CUSTOM + ("height", "width")
     virtual_events = ("<<AlphaChanged>>",)
 
@@ -24,9 +25,7 @@ class AlphaBarBO(TKCanvas):
         elif pname == "color":
             final_value = getrgb(value)
         else:
-            final_value = super(AlphaBarBO, self)._process_property_value(
-                pname, value
-            )
+            final_value = super()._process_property_value(pname, value)
         return final_value
 
     def _code_process_property_value(self, targetid, pname, value):
@@ -38,7 +37,7 @@ class AlphaBarBO(TKCanvas):
         return (("PIL.ImageColor", "getrgb"), ("ttkwidgets.color", "AlphaBar"))
 
 
-_builder_uid = f"{_plugin_uid}.AlphaBar"
+_builder_uid = f"{_plugin_uid}.AlphaBar"  # pylint:disable=invalid-name
 
 register_widget(
     _builder_uid, AlphaBarBO, "AlphaBar", ("ttk", _designer_tab_label), group=5
@@ -50,9 +49,7 @@ register_custom_property(
     "integernumber",
     help=_("initially selected alpha value (between 0 and 255)"),
 )
-register_custom_property(
-    _builder_uid, "color", "colorentry", help=_("gradient color")
-)
+register_custom_property(_builder_uid, "color", "colorentry", help=_("gradient color"))
 register_custom_property(
     _builder_uid,
     "variable",
@@ -65,9 +62,7 @@ class ColorSquareBO(TKCanvas):
     class_ = ColorSquare
     container = False
     OPTIONS_CUSTOM = ("hue", "color")
-    properties = (
-        TKCanvas.OPTIONS_STANDARD + TKCanvas.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TKCanvas.OPTIONS_STANDARD + TKCanvas.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = OPTIONS_CUSTOM + ("height", "width")
     virtual_events = ("<<ColorChanged>>",)
 
@@ -86,9 +81,7 @@ class ColorSquareBO(TKCanvas):
             rgb = getrgb(value)
             final_value = rgb_to_hsv(*rgb)
         else:
-            final_value = super(ColorSquareBO, self)._process_property_value(
-                pname, value
-            )
+            final_value = super()._process_property_value(pname, value)
         return final_value
 
     def _code_process_property_value(self, targetid, pname, value):
@@ -131,9 +124,7 @@ class GradientBarBO(TKCanvas):
     class_ = GradientBar
     container = False
     OPTIONS_CUSTOM = ("hue", "variable")
-    properties = (
-        TKCanvas.OPTIONS_STANDARD + TKCanvas.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TKCanvas.OPTIONS_STANDARD + TKCanvas.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = OPTIONS_CUSTOM + ("height", "width")
     virtual_events = ("<<HueChanged>>",)
 
@@ -142,9 +133,7 @@ class GradientBarBO(TKCanvas):
         if pname in ("hue", "height", "width"):
             final_value = int(value)
         else:
-            final_value = super(GradientBarBO, self)._process_property_value(
-                pname, value
-            )
+            final_value = super()._process_property_value(pname, value)
         return final_value
 
     def code_imports(self):

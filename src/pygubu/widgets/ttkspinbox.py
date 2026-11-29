@@ -1,5 +1,4 @@
-# encoding: utf-8
-import tkinter.ttk as ttk
+from tkinter import ttk
 
 
 class Spinbox(ttk.Entry):

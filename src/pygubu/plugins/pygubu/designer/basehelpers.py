@@ -1,14 +1,16 @@
+# pylint: disable=protected-access
 import tkinter as tk
+
 from pygubu.api.v1 import BuilderObject
-from pygubu.plugins.tk.tkstdwidgets import TKToplevel, TKText
+from pygubu.plugins.tk.tkstdwidgets import TKText, TKToplevel
 
 
 class ToplevelPreviewFactory(type):
-    def __new__(cls, clsname, superclasses, attrs):
-        return type.__new__(cls, str(clsname), superclasses, attrs)
+    def __new__(mcs, clsname, superclasses, attrs):
+        return type.__new__(mcs, str(clsname), superclasses, attrs)
 
 
-class ToplevelPreviewMixin(object):
+class ToplevelPreviewMixin:
     def __init__(self, master=None, **kw):
         super().__init__(master, **kw)
         self.tl_attrs = {}
@@ -65,7 +67,8 @@ class ToplevelPreviewMixin(object):
             # Geometry overrides all
             final_w = self._geom_w
             final_h = self._geom_h
-        # print(f"{my_w=}, {my_h=}, {has_minsize=}, {min_w=}, {min_h=}, {content_w=}, {content_h=}")
+        # print(f"{my_w=}, {my_h=}, {has_minsize=},
+        # {min_w=}, {min_h=}, {content_w=}, {content_h=}")
         # print(f"{final_w=}, {final_h=}")
         return (final_w, final_h)
 
@@ -246,4 +249,5 @@ class TKTextPreviewBO(TKText):
         if pname == "setgrid":
             # Ignore this property in Designer Preview
             return
-        return super()._set_property(target_widget, pname, value)
+        super()._set_property(target_widget, pname, value)
+        return

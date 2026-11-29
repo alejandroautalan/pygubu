@@ -1,9 +1,11 @@
-import pygubu.plugins.pygubu.designer.properties
+# pylint: disable=unused-import
+import pygubu.plugins.pygubu.designer.properties  # noqa: F401
 from pygubu.api.v1 import IDesignerPlugin
+from pygubu.stockimage import StockImage, StockImageCache
 from pygubu.utils.widget import crop_widget
-from pygubu.stockimage import StockRegistry, StockImageCache, StockImage
-from .toplevelframe import ToplevelFramePreviewBO
+
 from .basehelpers import TKTextPreviewBO
+from .toplevelframe import ToplevelFramePreviewBO
 
 
 class PygubuDesignerPlugin(IDesignerPlugin):
@@ -15,7 +17,7 @@ class PygubuDesignerPlugin(IDesignerPlugin):
             "pygubu.builder.widgets.dialog",  # This will be removed
         ):
             return ToplevelFramePreviewBO
-        elif builder_uid == "tk.Text":
+        if builder_uid == "tk.Text":
             return TKTextPreviewBO
         return None
 
@@ -48,8 +50,8 @@ class PygubuDesignerPlugin(IDesignerPlugin):
             crop_widget(widget.entry)
             crop_widget(widget.folder_button)
         if builder_uid.endswith(".ColorInput"):
-            crop_widget(widget._entry)
-            crop_widget(widget._button)
+            crop_widget(widget._entry)  # pylint: disable=protected-access
+            crop_widget(widget._button)  # pylint: disable=protected-access
 
     def ensure_visibility_in_preview(self, builder, selected_uid: str):
         """Ensure visibility of selected_uid in preview.

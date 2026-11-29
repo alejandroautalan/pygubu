@@ -1,15 +1,8 @@
-# encoding: utf-8
-import os
-import sys
 import unittest
-import tkinter as tk
-import tkinter.ttk as ttk
+from unittest.case import SkipTest
 
-
-import fixpath
 import pygubu
 import support
-from unittest.case import SkipTest
 
 has_tkcalendar = True
 try:
@@ -22,7 +15,7 @@ class TestTkcalendarCalendar(unittest.TestCase):
     def setUp(self):
         if not has_tkcalendar:
             raise SkipTest("tkcalendar not installed")
-        
+
         support.root_deiconify()
         xmldata = "test_plugin_tkcalendar.ui"
         self.builder = builder = pygubu.Builder()
@@ -42,7 +35,7 @@ class TestTkcalendarDateEntry(unittest.TestCase):
     def setUp(self):
         if not has_tkcalendar:
             raise SkipTest("tkcalendar not installed")
-        
+
         support.root_deiconify()
         xmldata = "test_plugin_tkcalendar.ui"
         self.builder = builder = pygubu.Builder()

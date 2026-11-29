@@ -1,11 +1,10 @@
 import importlib
-from typing import List
-from pygubu.i18n import _
+
 from pygubu.api.v1 import BuilderLoaderPlugin
+from pygubu.i18n import _
 
-
-_designer_tab_label = _("TkinterWeb")
-_plugin_uid = "tkinterweb"
+_designer_tab_label = _("TkinterWeb")  # pylint:disable=invalid-name
+_plugin_uid = "tkinterweb"  # pylint:disable=invalid-name
 
 
 class TkinterwebLoader(BuilderLoaderPlugin):
@@ -26,7 +25,7 @@ class TkinterwebLoader(BuilderLoaderPlugin):
         return "pygubu_tkinterweb"
 
     @classmethod
-    def get_dependencies(cls) -> List[str]:
+    def get_dependencies(cls) -> list[str]:
         """Return a list of required plugins UID."""
         return ["pygubu_ttk"]
 
@@ -41,7 +40,7 @@ class TkinterwebLoader(BuilderLoaderPlugin):
         return None
 
     def get_all_modules(self):
-        return [m for m in self.module_map.keys()]
+        return [*self.module_map.keys()]
 
     def can_load(self, identifier: str) -> bool:
         return identifier.startswith("tkinterweb.")
@@ -50,6 +49,7 @@ class TkinterwebLoader(BuilderLoaderPlugin):
         """Load class that implements IDesignerPlugin"""
 
         # Just load the module for properties definitions.
+        # pylint:disable=import-outside-toplevel
         from .designer.designerplugin import TkinterwebPlugin
 
-        return None
+        return TkinterwebPlugin()

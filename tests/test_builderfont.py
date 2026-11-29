@@ -1,12 +1,6 @@
-# encoding: utf8
-import os
-import sys
-import unittest
-import tkinter as tk
-import tkinter.ttk as ttk
 import tkinter.font as tkfont
+import unittest
 
-import fixpath
 import pygubu
 import support
 
@@ -18,9 +12,7 @@ class TestBuilderFont(unittest.TestCase):
         self.builder = builder = pygubu.Builder()
         builder.add_from_file(xmldata)
 
-        self.font = font = tkfont.Font(
-            family="Helvetica", size=32, weight="bold"
-        )
+        self.font = font = tkfont.Font(family="Helvetica", size=32, weight="bold")
         builder.set_font("custom_font", font)
 
         self.widget = builder.get_object("mainwindow")

@@ -1,13 +1,6 @@
-# encoding: utf-8
-import os
-import sys
-import unittest
 import tkinter as tk
-import tkinter.ttk as ttk
-from tkinter.scrolledtext import ScrolledText
+import unittest
 
-
-import fixpath
 import pygubu
 import support
 

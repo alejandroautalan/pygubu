@@ -1,13 +1,7 @@
-# encoding: utf-8
-import os
-import sys
 import unittest
-import tkinter as tk
-import tkinter.ttk as ttk
 
-import fixpath
-import support
 import pygubu
+import support
 
 
 class TestUIDefinition_1_4(unittest.TestCase):

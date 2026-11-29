@@ -1,66 +1,52 @@
+# pylint:disable=import-error
 import os
 import tkinter as tk
-import customtkinter
 from pathlib import Path
-from pygubu.i18n import _
-from pygubu.plugins.tk.tkstdwidgets import TKFrame as TKFrameBO
-from pygubu.utils.font import tkfontstr_to_dict
-from pygubu.stockimage import StockImage
-from customtkinter.windows.widgets.core_widget_classes import CTkBaseClass
+
 from customtkinter import CTkFont, CTkImage
-from ._config import namespace, GCONTAINER, GDISPLAY, GINPUT
+
+# from customtkinter.windows.widgets.core_widget_classes import CTkBaseClass
 from PIL import Image, ImageTk
 
-
-_use_fixed_image_class = False
-
-if os.getenv("PYGUBU_DESIGNER_RUNNING"):
-    _use_fixed_image_class = True
-
-    class CTKImageFix(CTkImage):
-        "Fix loader for pygubu designer toplevel preview"
-
-        def __init__(
-            self,
-            light_image: "Image.Image" = None,
-            dark_image: "Image.Image" = None,
-            size=(20, 20),
-            tk_master=None,
-        ):
-            super().__init__(light_image, dark_image, size)
-            self._tk_master = tk_master
-
-        def _get_scaled_light_photo_image(
-            self, scaled_size
-        ) -> "ImageTk.PhotoImage":
-            if scaled_size in self._scaled_light_photo_images:
-                return self._scaled_light_photo_images[scaled_size]
-            else:
-                self._scaled_light_photo_images[scaled_size] = (
-                    ImageTk.PhotoImage(
-                        self._light_image.resize(scaled_size),
-                        master=self._tk_master,
-                    )
-                )
-                return self._scaled_light_photo_images[scaled_size]
-
-        def _get_scaled_dark_photo_image(
-            self, scaled_size
-        ) -> "ImageTk.PhotoImage":
-            if scaled_size in self._scaled_dark_photo_images:
-                return self._scaled_dark_photo_images[scaled_size]
-            else:
-                self._scaled_dark_photo_images[scaled_size] = (
-                    ImageTk.PhotoImage(
-                        self._dark_image.resize(scaled_size),
-                        master=self._tk_master,
-                    )
-                )
-                return self._scaled_dark_photo_images[scaled_size]
+from pygubu.stockimage import StockImage
+from pygubu.utils.font import tkfontstr_to_dict
 
 
-def ctk_image_loader(source_type, source, tk_master):
-    if _use_fixed_image_class:
+# pylint:disable=too-few-public-methods
+class CTKImageFix(CTkImage):
+    "Fix loader for pygubu designer toplevel preview"
+
+    def __init__(
+        self,
+        light_image: "Image.Image" = None,
+        dark_image: "Image.Image" = None,
+        size=(20, 20),
+        tk_master=None,
+    ):
+        super().__init__(light_image, dark_image, size)
+        self._tk_master = tk_master
+
+    def _get_scaled_light_photo_image(self, scaled_size) -> "ImageTk.PhotoImage":
+        if scaled_size in self._scaled_light_photo_images:
+            return self._scaled_light_photo_images[scaled_size]
+        self._scaled_light_photo_images[scaled_size] = ImageTk.PhotoImage(
+            self._light_image.resize(scaled_size),
+            master=self._tk_master,
+        )
+        return self._scaled_light_photo_images[scaled_size]
+
+    def _get_scaled_dark_photo_image(self, scaled_size) -> "ImageTk.PhotoImage":
+        if scaled_size in self._scaled_dark_photo_images:
+            return self._scaled_dark_photo_images[scaled_size]
+        self._scaled_dark_photo_images[scaled_size] = ImageTk.PhotoImage(
+            self._dark_image.resize(scaled_size),
+            master=self._tk_master,
+        )
+        return self._scaled_dark_photo_images[scaled_size]
+
+
+def ctk_image_loader(source_type, source, tk_master):  # pylint:disable=unused-argument
+    if os.getenv("PYGUBU_DESIGNER_RUNNING"):
         return CTKImageFix(Image.open(source), tk_master=tk_master)
     return CTkImage(Image.open(source))
 
@@ -118,15 +104,13 @@ class CTkBaseMixin:
             return float(value)
         if pname in font_properties:
             fdesc = tkfontstr_to_dict(value)
-            _modifiers = (
-                [] if fdesc["modifiers"] is None else fdesc["modifiers"]
-            )
+            _modifiers = [] if fdesc["modifiers"] is None else fdesc["modifiers"]
             family = fdesc["family"]
             size = None if fdesc["size"] is None else int(fdesc["size"])
             weight = "bold" if "bold" in _modifiers else None
             slant = "italic" if "italic" in _modifiers else "roman"
-            underline = True if "underline" in _modifiers else False
-            overstrike = True if "overstrike" in _modifiers else False
+            underline = "underline" in _modifiers
+            overstrike = "overstrike" in _modifiers
             _font = CTkFont(family, size, weight, slant, underline, overstrike)
             return _font
         if pname == "image":
@@ -153,17 +137,18 @@ class CTkBaseMixin:
     def _code_set_property(self, targetid, pname, value, code_bag):
         if pname in font_properties:
             fdesc = tkfontstr_to_dict(value)
-            _modifiers = (
-                [] if fdesc["modifiers"] is None else fdesc["modifiers"]
-            )
+            _modifiers = [] if fdesc["modifiers"] is None else fdesc["modifiers"]
             family = f'"{fdesc["family"]}"'
             size = None if fdesc["size"] is None else int(fdesc["size"])
             weight = '"bold"' if "bold" in _modifiers else None
             slant = '"italic"' if "italic" in _modifiers else '"roman"'
-            underline = True if "underline" in _modifiers else False
-            overstrike = True if "overstrike" in _modifiers else False
+            underline = "underline" in _modifiers
+            overstrike = "overstrike" in _modifiers
 
-            fvalue = f"CTkFont({family}, {size}, {weight}, {slant}, {underline}, {overstrike})"
+            fvalue = (
+                f"CTkFont({family}, {size}, {weight},"
+                f" {slant}, {underline}, {overstrike})"
+            )
             code_bag[pname] = fvalue
         elif pname == "image":
             lines = [

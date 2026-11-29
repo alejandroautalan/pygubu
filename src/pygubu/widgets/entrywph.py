@@ -1,5 +1,5 @@
 import tkinter as tk
-import tkinter.ttk as ttk
+from tkinter import ttk
 
 
 class EntryWPlaceholder(ttk.Entry):
@@ -17,25 +17,25 @@ class EntryWPlaceholder(ttk.Entry):
             var.trace_add("write", self._trace_var)
         self._put_placeholder()
 
-    def _trace_var(self, var, *args):
-        print(f"tracing {var}", self.__get())
+    def _trace_var(self, var, *args):  # pylint: disable=unused-argument
+        # print(f"tracing {var}", self.__get())
         if self.focus_displayof() is not self:
-            print("putting placeholder after var trace")
-            self._put_placeholder(self.__get())
+            # print("putting placeholder after var trace")
+            self._put_placeholder()
 
     def _put_placeholder(self):
-        print("on put_placeholder", self.__get(), not self.__get())
+        # print("on put_placeholder", self.__get(), not self.__get())
         if not self.__get():
-            print("inserting placeholder")
+            # print("inserting placeholder")
             self.insert(0, self.placeholder)
 
-    def _on_focusin(self, event):
-        print("on_focusin")
+    def _on_focusin(self, _event):
+        # print("on_focusin")
         if self.__get() == self.placeholder:
-            print("deleting placeholder")
+            # print("deleting placeholder")
             self.delete("0", "end")
 
-    def _on_focusout(self, event):
+    def _on_focusout(self, _event):
         self._put_placeholder()
 
     def __get(self):
@@ -68,7 +68,7 @@ class EntryWPlaceholder(ttk.Entry):
     __getitem__ = cget
 
 
-if __name__ == "__main__":
+def main_test():
     root = tk.Tk()
     var = tk.StringVar()
     username = EntryWPlaceholder(root, textvariable=var)
@@ -93,3 +93,7 @@ if __name__ == "__main__":
     btn.pack()
     root.after(800, on_start)
     root.mainloop()
+
+
+if __name__ == "__main__":
+    main_test()

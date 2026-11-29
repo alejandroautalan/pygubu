@@ -1,19 +1,18 @@
-# encoding: utf-8
+# pylint:disable=invalid-name
 import tkinter as tk
-import tkinter.ttk as ttk
 from collections import OrderedDict
+from tkinter import ttk
 
-from pygubu.i18n import _
 from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.component.builderobject import (
+    CB_TYPES,
     EntryBaseBO,
+    OptionMenuBaseMixin,
     PanedWindowBO,
     PanedWindowPaneBO,
-    OptionMenuBaseMixin,
-    CB_TYPES,
 )
+from pygubu.i18n import _
 from pygubu.plugins import (
-    GROOT,
     GCONTAINER,
     GDISPLAY,
     GINPUT,
@@ -113,16 +112,14 @@ _v9_button_prop = ("justify",) if has_tk_version_9 else tuple()
 class TTKButton(TTKWidgetBO):
     OPTIONS_STANDARD = (
         TTKWidgetBO.OPTIONS_STANDARD
-        + tuple(set(TTKWidgetBO.OPTIONS_LABEL) - set(("font",)))
+        + tuple(set(TTKWidgetBO.OPTIONS_LABEL) - {"font"})
         + TTKWidgetBO.OPTIONS_COMPATIBILITY
         + _v9_button_prop
     )
     OPTIONS_SPECIFIC = ("command", "default")
     class_ = ttk.Button
     container = False
-    properties = (
-        OPTIONS_STANDARD + OPTIONS_SPECIFIC + TTKWidgetBO.OPTIONS_CUSTOM
-    )
+    properties = OPTIONS_STANDARD + OPTIONS_SPECIFIC + TTKWidgetBO.OPTIONS_CUSTOM
     command_properties = ("command",)
 
 
@@ -144,9 +141,7 @@ class TTKCheckbutton(TTKWidgetBO):
     OPTIONS_SPECIFIC = ("command", "offvalue", "onvalue", "variable")
     class_ = ttk.Checkbutton
     container = False
-    properties = (
-        OPTIONS_STANDARD + OPTIONS_SPECIFIC + TTKWidgetBO.OPTIONS_CUSTOM
-    )
+    properties = OPTIONS_STANDARD + OPTIONS_SPECIFIC + TTKWidgetBO.OPTIONS_CUSTOM
     command_properties = ("command",)
 
 
@@ -168,9 +163,7 @@ class TTKRadiobutton(TTKWidgetBO):
     OPTIONS_SPECIFIC = ("command", "value", "variable")
     class_ = ttk.Radiobutton
     container = False
-    properties = (
-        OPTIONS_STANDARD + OPTIONS_SPECIFIC + TTKWidgetBO.OPTIONS_CUSTOM
-    )
+    properties = OPTIONS_STANDARD + OPTIONS_SPECIFIC + TTKWidgetBO.OPTIONS_CUSTOM
     ro_properties = ("class_",)
     command_properties = ("command",)
 
@@ -237,9 +230,7 @@ class TTKCombobox(TTKWidgetBO):
     class_ = ttk.Combobox
     container = False
     properties = (
-        TTKWidgetBO.OPTIONS_STANDARD
-        + OPTIONS_SPECIFIC
-        + TTKWidgetBO.OPTIONS_CUSTOM
+        TTKWidgetBO.OPTIONS_STANDARD + OPTIONS_SPECIFIC + TTKWidgetBO.OPTIONS_CUSTOM
     )
     command_properties = (
         "postcommand",
@@ -478,12 +469,12 @@ class TTKTreeviewBO(TTKWidgetBO):
     )
 
     def __init__(self, builder, wdescr):
-        super(TTKTreeviewBO, self).__init__(builder, wdescr)
+        super().__init__(builder, wdescr)
         self._columns = None
         self._headings = None
         self._dcolumns = None
 
-    def configure_children(self):
+    def configure_children(self, target=None):
         self.__configure_columns()
 
     def __configure_columns(self):
@@ -492,9 +483,7 @@ class TTKTreeviewBO(TTKWidgetBO):
             if "#0" in columns:
                 columns.remove("#0")
             displaycolumns = self._dcolumns
-            self.widget.configure(
-                columns=columns, displaycolumns=displaycolumns
-            )
+            self.widget.configure(columns=columns, displaycolumns=displaycolumns)
             for col in self._columns:
                 self.widget.column(col, **self._columns[col])
         if self._headings:
@@ -504,7 +493,7 @@ class TTKTreeviewBO(TTKWidgetBO):
     def set_column(self, col_id, attrs, visible=True):
         if self._columns is None:
             self._columns = OrderedDict()
-            self._dcolumns = list()
+            self._dcolumns = []
         self._columns[col_id] = attrs
         if visible and col_id != "#0":
             self._dcolumns.append(col_id)
@@ -517,44 +506,44 @@ class TTKTreeviewBO(TTKWidgetBO):
     #
     # Code generation methods
     #
-    def code_configure_children(self, targetid=None):
-        if targetid is None:
-            targetid = self.code_identifier()
+    def code_configure_children(self, target=None):
+        if target is None:
+            target = self.code_identifier()
         lines = []
         if self._columns:
             columns = list(self._columns.keys())
             if "#0" in columns:
                 columns.remove("#0")
             displaycolumns = self._dcolumns
-            line = f"{targetid}_cols = {repr(columns)}"
+            line = f"{target}_cols = {repr(columns)}"
             lines.append(line)
-            line = f"{targetid}_dcols = {repr(displaycolumns)}"
+            line = f"{target}_dcols = {repr(displaycolumns)}"
             lines.append(line)
             line = "{0}.configure(columns={0}_cols, displaycolumns={0}_dcols)"
-            line = line.format(targetid)
+            line = line.format(target)
             lines.append(line)
             for col in self._columns:
                 code_bag, kwp, _ = self._code_process_properties(
-                    self._columns[col], targetid
+                    self._columns[col], target
                 )
                 bag = []
                 for pname in kwp:
                     s = f"{pname}={code_bag[pname]}"
                     bag.append(s)
                 kwargs = ",".join(bag)
-                line = f'{targetid}.column("{col}", {kwargs})'
+                line = f'{target}.column("{col}", {kwargs})'
                 lines.append(line)
         if self._headings:
             for col in self._headings:
                 code_bag, kwp, _ = self._code_process_properties(
-                    self._headings[col], targetid
+                    self._headings[col], target
                 )
                 bag = []
                 for pname in kwp:
                     s = f"{pname}={code_bag[pname]}"
                     bag.append(s)
                 kwargs = ",".join(bag)
-                line = f'{targetid}.heading("{col}", {kwargs})'
+                line = f'{target}.heading("{col}", {kwargs})'
                 lines.append(line)
 
         return lines
@@ -642,9 +631,7 @@ class TTKNotebookTab(TTKWidgetBO):
 
     def code_child_add(self, childid):
         targetid = self.code_identifier()
-        code_bag, kw, _ = self._code_process_properties(
-            self.wmeta.properties, targetid
-        )
+        code_bag, kw, _ = self._code_process_properties(self.wmeta.properties, targetid)
         kwbag = []
         for pname in kw:
             arg = f"{pname}={code_bag[pname]}"
@@ -720,11 +707,11 @@ class TTKTreeviewColumnBO(TTKWidgetBO):
     def _setup_column(self, parent, col_props, code_gen=False):
         tree_column = col_props.pop("tree_column", "false")
         tree_column = tree_column.lower()
-        tree_column = True if tree_column == "true" else False
+        tree_column = tree_column == "true"
         column_id = "#0" if tree_column else self.wmeta.identifier
         visible = col_props.pop("visible", "true")
         visible = visible.lower()
-        is_visible = True if visible == "true" else False
+        is_visible = visible == "true"
 
         # configure heading properties
         col_props.pop("command", "")
@@ -741,10 +728,10 @@ class TTKTreeviewColumnBO(TTKWidgetBO):
     def layout(self, target=None, *, forget=False):
         pass
 
-    def _connect_command(self, cpname, callback):
+    def _connect_command(self, cmd_pname, callback):
         tree_column = self.wmeta.properties.get("tree_column", "false")
         tree_column = tree_column.lower()
-        tree_column = True if tree_column == "true" else False
+        tree_column = tree_column == "true"
         column_id = "#0" if tree_column else self.wmeta.identifier
         self.widget.heading(column_id, command=callback)
 
@@ -776,11 +763,9 @@ class TTKTreeviewColumnBO(TTKWidgetBO):
             lines.append(fdef)
 
         tree_column = self.wmeta.properties.get("tree_column", "false")
-        tree_column = True if tree_column.lower() == "true" else False
+        tree_column = tree_column.lower() == "true"
         column_id = "#0" if tree_column else self.wmeta.identifier
-        lines.append(
-            f"""{target}.heading("{column_id}", {cmd_pname}={cbname})"""
-        )
+        lines.append(f"""{target}.heading("{column_id}", {cmd_pname}={cbname})""")
         return lines
 
 
@@ -857,6 +842,7 @@ class OptionMenuBO(OptionMenuBaseMixin, BuilderObject):
     def _create_option_menu(self, master, variable, value, values, command):
         return self.class_(master, variable, value, *values, command=command)
 
+    # pylint:disable=too-many-arguments,too-many-positional-arguments
     def _code_create_optionmenu(
         self,
         identifier,
@@ -869,12 +855,12 @@ class OptionMenuBO(OptionMenuBaseMixin, BuilderObject):
         (
             code_bag,
             kwproperties,
-            complex_properties,
+            _complex_properties,
         ) = self._code_process_properties(self.wmeta.properties, identifier)
         kwargs = {key: code_bag[key] for key in kwproperties}
         kwargs = self.code_make_kwargs_str(kwargs, prefix=", ")
 
-        # FIXME: An hipotetic user subclass with a complex property should
+        # NOTE: An hipotetic user subclass with a complex property should
         #        override this method or code_realize method.
 
         return (

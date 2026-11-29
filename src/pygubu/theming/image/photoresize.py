@@ -12,9 +12,7 @@ class PhotoResizer:
         tk_photo_class=None,
         tcl_image_name=None,
     ):
-        tk_photo_class = (
-            tk.PhotoImage if tk_photo_class is None else tk_photo_class
-        )
+        tk_photo_class = tk.PhotoImage if tk_photo_class is None else tk_photo_class
         target_h = target_w if target_h is None else target_h
         source_w = simg.width()
         source_h = simg.height()
@@ -22,7 +20,7 @@ class PhotoResizer:
         result_image = tk_photo_class(
             name=tcl_image_name, master=simg.tk, width=target_w, height=target_h
         )
-        operations = list()
+        operations = []
         if target_w < source_w and target_h < source_h:
             # reduce
             self.img_reduce(source_w, source_h, target_w, target_h, operations)
@@ -47,9 +45,7 @@ class PhotoResizer:
 
         return result_image
 
-    def img_enlarge(
-        self, source_w, source_h, target_w, target_h, action_list: list
-    ):
+    def img_enlarge(self, source_w, source_h, target_w, target_h, action_list: list):
         if target_w < source_w or target_h < source_h:
             msg = "target_size should be greater than image size."
             raise RuntimeError(msg)
@@ -69,9 +65,7 @@ class PhotoResizer:
             action_list.append(("zoom", (zoom_xfactor, zoom_yfactor)))
             action_list.append(("subsample", (2,)))
 
-    def img_reduce(
-        self, source_w, source_h, target_w, target_h, action_list: list
-    ):
+    def img_reduce(self, source_w, source_h, target_w, target_h, action_list: list):
         if target_w > source_w or target_h > source_h:
             msg = "target_size should be less than image size."
             raise RuntimeError(msg)
@@ -87,9 +81,7 @@ class PhotoResizer:
             temp_w = target_w * 2
             temp_h = target_h * 2
             if temp_w > source_w and temp_h > source_h:
-                self.img_enlarge(
-                    source_w, source_h, temp_w, temp_h, action_list
-                )
+                self.img_enlarge(source_w, source_h, temp_w, temp_h, action_list)
                 action_list.append(("subsample", (2,)))
             else:
                 ssx = int(round(source_w / (target_w * 2)))

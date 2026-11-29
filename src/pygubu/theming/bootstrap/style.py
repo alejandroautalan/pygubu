@@ -1,8 +1,8 @@
-import tkinter as tk
-import tkinter.ttk as ttk
 from collections import defaultdict
+from tkinter import ttk
+
+from .builder import BootstrapThemeBuilder, ThemeDefinition
 from .themes import STANDARD_THEMES
-from .builder import ThemeDefinition, BootstrapThemeBuilder
 
 
 class Style(ttk.Style):
@@ -51,7 +51,7 @@ class Style(ttk.Style):
         if current_theme == themename:
             # Already using theme: themename
             # Do nothing
-            return
+            return None
         builder = type(self).bs_builders.get(themename, None)
         if builder is None:
             builder = BootstrapThemeBuilder(self.bs_definitions[themename])
@@ -63,6 +63,7 @@ class Style(ttk.Style):
         else:
             builder.apply(self.master)
         builder.update_current_widgets(self.master)
+        return None
 
     @classmethod
     def get_generated_styles(cls):

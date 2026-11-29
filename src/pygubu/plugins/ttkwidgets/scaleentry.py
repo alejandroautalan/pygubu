@@ -1,8 +1,11 @@
+# pylint:disable=import-error
 import tkinter as tk
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
+
 from ttkwidgets.scaleentry import ScaleEntry
+
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.ttk.ttkstdwidgets import TTKFrame
 
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 
@@ -19,9 +22,7 @@ class ScaleEntryBO(TTKFrame):
         "compound",
         "entryscalepad",
     )
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
 
     def _process_property_value(self, pname, value):
         final_value = value
@@ -41,16 +42,13 @@ class ScaleEntryBO(TTKFrame):
                 "left": tk.LEFT,
                 "right": tk.RIGHT,
             }
-            if value in values:
-                final_value = values[value]
+            final_value = values.get(value, value)
         else:
-            final_value = super(ScaleEntryBO, self)._process_property_value(
-                pname, value
-            )
+            final_value = super()._process_property_value(pname, value)
         return final_value
 
 
-_builder_uid = f"{_plugin_uid}.ScaleEntry"
+_builder_uid = f"{_plugin_uid}.ScaleEntry"  # pylint:disable=invalid-name
 register_widget(
     _builder_uid,
     ScaleEntryBO,

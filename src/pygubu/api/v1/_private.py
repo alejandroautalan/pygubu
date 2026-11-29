@@ -1,10 +1,11 @@
+# pylint: disable=too-many-arguments,too-many-positional-arguments
 import logging
+
 from ...component.builderobject import (
     CLASS_MAP,
     WidgetDescription,
 )
 from ...component.property_registry import PropertyRegistry
-
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +25,7 @@ def register_builder(
     )
 
 
-def register_widget(
-    classname, builder, label=None, tags=None, group=None, public=True
-):
+def register_widget(classname, builder, label=None, tags=None, group=None, public=True):
     return register_builder(classname, builder, label, tags, group, public)
 
 
@@ -41,7 +40,7 @@ def register_custom_property(
     default_value=None,
     help=None,
     **editor_params,
-):
+):  # pylint: disable=redefined-builtin
     """Helper function to register a custom property.
     All custom properties are created using internal dynamic editor.
     """

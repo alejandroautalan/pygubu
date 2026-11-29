@@ -1,8 +1,10 @@
+# pylint: disable=import-error,invalid-name
 import awesometkinter as atk
-from pygubu.i18n import _
+
 from pygubu.api.v1 import register_widget
 from pygubu.plugins.tk.tkstdwidgets import TKLabel
-from ..awesometkinter import _plugin_uid, _designer_tabs
+
+from ..awesometkinter import _designer_tabs, _plugin_uid
 
 
 class AutoWrappingLabelBO(TKLabel):
@@ -21,9 +23,7 @@ register_widget(
 
 class AutofitLabelBO(TKLabel):
     OPTIONS_CUSTOM = ("refresh_time",)
-    properties = (
-        TKLabel.OPTIONS_STANDARD + TKLabel.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TKLabel.OPTIONS_STANDARD + TKLabel.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TKLabel.ro_properties + OPTIONS_CUSTOM
     class_ = atk.label.AutofitLabel
 

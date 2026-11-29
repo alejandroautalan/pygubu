@@ -1,13 +1,12 @@
 import tkinter as tk
-import tkinter.ttk as ttk
 
 from pygubu.api.v1 import (
-    register_widget,
     BuilderObject,
+    register_widget,
 )
+from pygubu.widgets.dockfw import widgets
 
-import pygubu.widgets.dockfw.widgets as widgets
-from ._config import nspygubu, _section_containers, GCONTAINER
+from ._config import GCONTAINER, _section_containers, nspygubu
 
 
 class DockWidgetBaseBO(BuilderObject):
@@ -152,9 +151,7 @@ class DockWidgetBO(DockWidgetBaseBO):
         weight = args.pop("weight", 1)
         self.widget = dock.new_widget(**args)
         super().configure(target=self.widget)  # hack used here
-        parent.pane_widget.add_widget(
-            self.widget, grouped=grouped, weight=weight
-        )
+        parent.pane_widget.add_widget(self.widget, grouped=grouped, weight=weight)
 
     def get_child_master(self):
         return self.widget.fcenter

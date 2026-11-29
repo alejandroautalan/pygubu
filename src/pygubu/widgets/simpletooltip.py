@@ -1,9 +1,8 @@
-# encoding: utf-8
 __all__ = ["ToolTip"]
 
 import tkinter as tk
-import tkinter.ttk as ttk
 from contextlib import suppress
+from tkinter import ttk
 
 
 class TooltipBase:
@@ -101,10 +100,10 @@ class TooltipBase:
         # print(final_region, x, x2, y, y2)
         return (x, y)
 
-    def on_enter(self, event):
+    def on_enter(self, _event):
         self.showtip()
 
-    def on_leave(self, event):
+    def on_leave(self, _event):
         self.hidetip()
 
     def __del__(self):
@@ -125,7 +124,7 @@ class TooltipBase:
                 tipwindow.tk.call(
                     "::tk::unsupported::MacWindowStyle",
                     "style",
-                    tipwindow._w,
+                    tipwindow._w,  # pylint: disable=protected-access
                     "help",
                     "noActivates",
                 )
@@ -146,9 +145,7 @@ class TooltipBase:
         tipwindow = self._tipwindow_for(self.widget)
         label = tipwindow.label
         self._label_config(label)
-        x, y = self._calc_final_pos(
-            label.winfo_reqwidth(), label.winfo_reqheight()
-        )
+        x, y = self._calc_final_pos(label.winfo_reqwidth(), label.winfo_reqheight())
         tipwindow.wm_geometry(f"+{x}+{y}")
         tipwindow.deiconify()
 
@@ -166,18 +163,18 @@ class TooltipBase:
 class Tooltip(TooltipBase):
     """A simple tooltip class based on tk.Label"""
 
-    default_config = dict(
-        text="undefined tooltip",
-        font=("tahoma", "9", "normal"),
-        background="#ffffe0",
-        foreground="black",
-        justify=tk.LEFT,
-        wraplength="300p",
-        relief=tk.SOLID,
-        borderwidth="1p",
-        padx="2p",
-        pady="2p",
-    )
+    default_config = {
+        "text": "undefined tooltip",
+        "font": ("tahoma", 9, "normal"),
+        "background": "#ffffe0",
+        "foreground": "black",
+        "justify": tk.LEFT,
+        "wraplength": "300p",
+        "relief": tk.SOLID,
+        "borderwidth": "1p",
+        "padx": "2p",
+        "pady": "2p",
+    }
 
     def __init__(self, widget: tk.Widget, /, **label_options):
         options = self.default_config.copy()
@@ -193,21 +190,21 @@ class Tooltipttk(TooltipBase):
     """A simple tooltip class based on ttk.Label"""
 
     STYLE_NAME = "Tooltipttk.TLabel"
-    STYLE_OPTIONS = dict()
+    STYLE_OPTIONS = {}
     tipwindows = {}
     label_class = ttk.Label
-    default_config = dict(style=STYLE_NAME)
-    clear_config = dict(
-        text="",
-        font="",
-        foreground="",
-        background="",
-        justify="left",
-        wraplength="",
-        relief="",
-        borderwidth="",
-        style=STYLE_NAME,
-    )
+    default_config = {"style": STYLE_NAME}
+    clear_config = {
+        "text": "",
+        "font": "",
+        "foreground": "",
+        "background": "",
+        "justify": "left",
+        "wraplength": "",
+        "relief": "",
+        "borderwidth": "",
+        "style": STYLE_NAME,
+    }
 
     def __init__(self, widget: tk.Widget, /, **label_options):
         options = self.default_config.copy()
@@ -233,8 +230,7 @@ def create_ttk(widget, text, **label_options):
     return tooltip
 
 
-if __name__ == "__main__":
-
+def main_test():
     def build_test(root, tk_options: dict = None, ttk_options: dict = None):
         tk_options = {} if tk_options is None else tk_options
         ttk_options = {} if ttk_options is None else ttk_options
@@ -255,7 +251,6 @@ if __name__ == "__main__":
     root.title("Root 1")
     root.minsize(300, 200)
     tk_options = {}  # dict(background="darkgreen", foreground="white")
-    ttk_options = {}
     build_test(root)
 
     root2 = tk.Tk()
@@ -264,9 +259,12 @@ if __name__ == "__main__":
 
     s = ttk.Style(root2)
     s.configure(Tooltipttk.STYLE_NAME, foreground="white", background="red")
-    ttk_options = dict()
 
-    tk_options = dict(background="blue", foreground="white")
+    tk_options = {"background": "blue", "foreground": "white"}
     build_test(root2, tk_options)
 
     root.mainloop()
+
+
+if __name__ == "__main__":
+    main_test()

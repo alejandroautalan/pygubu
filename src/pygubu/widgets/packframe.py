@@ -9,12 +9,12 @@ Subclass of ttk.Frame and uses grid manager.
 
 UI source file: packframe.ui
 """
-# <MODULE_IMPORTS>
-from pygubu.utils.widget import WidgetConfigureMixin
-from pygubu.widgets.gridframe import _FlexGrid, Alignment, Sizing, Direction
 
 import tkinter as tk
-import tkinter.ttk as ttk
+
+# <MODULE_IMPORTS>
+from pygubu.utils.widget import WidgetConfigureMixin
+from pygubu.widgets.gridframe import Alignment, Direction, Sizing, _FlexGrid
 
 # </MODULE_IMPORTS>
 
@@ -64,22 +64,20 @@ class PackFrame(WidgetConfigureMixin, _FlexGrid):
 
     # WidgetConfigureMixin
 
-    def _widget_cget(self, option):
+    def _widget_cget(self, option):  # pylint:disable=too-many-return-statements
         if option == self.PROP_PACK_GAP:
-            return (
-                self._gap[0] if self._flow == Direction.COLUMN else self._gap[1]
-            )
-        elif option == self.PROP_PACK_EXPAND:
+            return self._gap[0] if self._flow == Direction.COLUMN else self._gap[1]
+        if option == self.PROP_PACK_EXPAND:
             return self._grid_expand
-        elif option == self.PROP_PACK_ALIGNMENT:
+        if option == self.PROP_PACK_ALIGNMENT:
             return self._pack_alignment
-        elif option == self.PROP_PACK_DIRECTION:
+        if option == self.PROP_PACK_DIRECTION:
             return self._flow
-        elif option == self.PROP_PACK_HSIZING:
+        if option == self.PROP_PACK_HSIZING:
             return self._cell_hsizing
-        elif option == self.PROP_PACK_VSIZING:
+        if option == self.PROP_PACK_VSIZING:
             return self._cell_vsizing
-        elif option == self.PROP_PACK_PROPAGATE:
+        if option == self.PROP_PACK_PROPAGATE:
             return bool(self.grid_propagate())
         return super()._widget_cget(option)
 
@@ -123,15 +121,11 @@ class PackFrame(WidgetConfigureMixin, _FlexGrid):
                 None,
                 None,
                 0,
-                (
-                    self._gap[0]
-                    if self._flow == Direction.COLUMN
-                    else self._gap[1]
-                ),
+                (self._gap[0] if self._flow == Direction.COLUMN else self._gap[1]),
             )
-        elif option == self.PROP_PACK_EXPAND:
+        if option == self.PROP_PACK_EXPAND:
             return (self.PROP_PACK_EXPAND, None, None, False, self._grid_expand)
-        elif option == self.PROP_PACK_HSIZING:
+        if option == self.PROP_PACK_HSIZING:
             return (
                 self.PROP_PACK_HSIZING,
                 None,
@@ -139,7 +133,7 @@ class PackFrame(WidgetConfigureMixin, _FlexGrid):
                 Sizing.SHRINK_CENTER,
                 self._cell_hsizing,
             )
-        elif option == self.PROP_PACK_HSIZING:
+        if option == self.PROP_PACK_HSIZING:
             return (
                 self.PROP_PACK_VSIZING,
                 None,
@@ -147,7 +141,7 @@ class PackFrame(WidgetConfigureMixin, _FlexGrid):
                 Sizing.SHRINK_CENTER,
                 self._cell_vsizing,
             )
-        elif option == self.PROP_PACK_PROPAGATE:
+        if option == self.PROP_PACK_PROPAGATE:
             return (
                 self.PROP_PACK_PROPAGATE,
                 None,

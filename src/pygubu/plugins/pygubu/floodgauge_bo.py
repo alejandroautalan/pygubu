@@ -1,12 +1,9 @@
 #!/usr/bin/python3
-import tkinter as tk
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-)
-from pygubu.widgets.floodgauge import Floodgauge
+from pygubu.api.v1 import register_widget
 from pygubu.plugins.ttk.ttkstdwidgets import TTKProgressbar
-from ._config import nspygubu, _section_widgets, GINPUT
+from pygubu.widgets.floodgauge import Floodgauge
+
+from ._config import GINPUT, _section_widgets, nspygubu
 
 #
 # Builder definition section

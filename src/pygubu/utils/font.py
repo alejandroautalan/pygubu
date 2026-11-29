@@ -1,12 +1,24 @@
-# encoding: utf-8
 import re
 
 RE_FONT = re.compile(
-    "(?P<family>\\{\\w+(\\w|\\s)*\\}|\\w+)\\s?(?P<size>-?\\d+)?\\s?(?P<modifiers>\\{\\w+(\\w|\\s)*\\}|\\w+)?"
+    r"""
+    (?P<family>
+        \{\w+[\w\s]*\} | \w+
+    )
+    \s?
+    (?P<size>
+        -?\d+
+    )?
+    \s?
+    (?P<modifiers>
+        \{\w+[\w\s]*\} | \w+
+    )?
+    """,
+    re.VERBOSE,
 )
 
 
-def tkfontstr_to_dict(fontstr):
+def tkfontstr_to_dict(fontstr) -> dict:
     """Parse a string with a tk font format like '{Helvetica} 12 {bold}'
     and return a dict with keys family, size and modifiers."""
 

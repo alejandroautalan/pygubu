@@ -1,16 +1,10 @@
-import customtkinter as ctk
-import pygubu.plugins.customtkinter.tabview
-import pygubu.plugins.customtkinter.scrollableframe
+import customtkinter as ctk  # pylint:disable=import-error
 
-from pygubu.api.v1 import (
-    BuilderObject,
-    register_widget,
-)
-from pygubu.i18n import _
-from pygubu.utils.datatrans import ListDTO
+from pygubu.api.v1 import BuilderObject, register_widget
 from pygubu.plugins.tk.tkstdwidgets import TKCanvas as TKCanvasBO
+from pygubu.utils.datatrans import ListDTO
 
-from ._config import nsctk, GCONTAINER, GDISPLAY, GINPUT, _designer_tabs
+from ._config import GCONTAINER, GDISPLAY, GINPUT, _designer_tabs, nsctk
 from .ctkbase import CTkBaseMixin
 
 
@@ -535,7 +529,7 @@ class CTkTextboxBO(CTkBaseMixin, BuilderObject):
 
     def _set_property(self, target_widget, pname, value):
         if pname == "text":
-            target_widget = target_widget._textbox
+            target_widget = target_widget._textbox  # pylint: disable=protected-access
             state = target_widget.cget("state")
             if state == ctk.DISABLED:
                 target_widget.configure(state=ctk.NORMAL)

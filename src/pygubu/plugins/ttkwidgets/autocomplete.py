@@ -1,12 +1,15 @@
+# pylint:disable=import-error
 import tkinter as tk
-from pygubu.i18n import _
-from pygubu.api.v1 import register_widget, register_custom_property
-from pygubu.plugins.ttk.ttkstdwidgets import TTKEntry, TTKFrame, TTKCombobox
+
 from ttkwidgets.autocomplete import (
+    AutocompleteCombobox,
     AutocompleteEntry,
     AutocompleteEntryListbox,
-    AutocompleteCombobox,
 )
+
+from pygubu.api.v1 import register_custom_property, register_widget
+from pygubu.i18n import _
+from pygubu.plugins.ttk.ttkstdwidgets import TTKCombobox, TTKEntry, TTKFrame
 
 from ..ttkwidgets import _designer_tab_label, _plugin_uid
 from .utils import AutocompleteBaseBO
@@ -18,16 +21,14 @@ class AutocompleteEntryBO(AutocompleteBaseBO, TTKEntry):
     # Note: completevalues property is managed by AutocompleteBaseBO
     #
     OPTIONS_CUSTOM = ("completevalues",)
-    properties = (
-        TTKEntry.OPTIONS_STANDARD + TTKEntry.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKEntry.OPTIONS_STANDARD + TTKEntry.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKEntry.ro_properties + OPTIONS_CUSTOM
 
     def code_imports(self):
         return (("ttkwidgets.autocomplete", "AutocompleteEntry"),)
 
 
-_builder_uid = f"{_plugin_uid}.AutocompleteEntry"
+_builder_uid = f"{_plugin_uid}.AutocompleteEntry"  # pylint:disable=invalid-name
 
 register_widget(
     _builder_uid,
@@ -59,9 +60,7 @@ class AutocompleteEntryListboxBO(AutocompleteBaseBO, TTKFrame):
         "justify",
         "completevalues",
     )
-    properties = (
-        TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKFrame.OPTIONS_STANDARD + TTKFrame.OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKFrame.ro_properties + ("completevalues",)
 
     def _process_property_value(self, pname, value):
@@ -73,9 +72,7 @@ class AutocompleteEntryListboxBO(AutocompleteBaseBO, TTKFrame):
         ):
             final_value = tk.getboolean(value)
         else:
-            final_value = super(
-                AutocompleteEntryListboxBO, self
-            )._process_property_value(pname, value)
+            final_value = super()._process_property_value(pname, value)
         return final_value
 
     def _code_process_property_value(self, targetid, pname, value):
@@ -137,21 +134,15 @@ register_custom_property(
     _builder_uid,
     "completevalues",
     "entry",
-    help=_(
-        "Values separated by space. In code you can pass a full python list."
-    ),
+    help=_("Values separated by space. In code you can pass a full python list."),
 )
 
 
 class AutocompleteComboboxBO(AutocompleteBaseBO, TTKCombobox):
     class_ = AutocompleteCombobox
-    OPTIONS_SPECIFIC = tuple(
-        set(TTKCombobox.OPTIONS_SPECIFIC) - set(("values",))
-    )
+    OPTIONS_SPECIFIC = tuple(set(TTKCombobox.OPTIONS_SPECIFIC) - {"values"})
     OPTIONS_CUSTOM = ("completevalues",)
-    properties = (
-        TTKCombobox.OPTIONS_STANDARD + OPTIONS_SPECIFIC + OPTIONS_CUSTOM
-    )
+    properties = TTKCombobox.OPTIONS_STANDARD + OPTIONS_SPECIFIC + OPTIONS_CUSTOM
     ro_properties = TTKCombobox.ro_properties + OPTIONS_CUSTOM
 
 

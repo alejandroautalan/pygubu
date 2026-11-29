@@ -1,16 +1,11 @@
-# encoding: utf-8
-import os
-import sys
-import unittest
 import tkinter as tk
-import tkinter.ttk as ttk
+import unittest
 
-import fixpath
 import pygubu
 import support
 
 
-class MyContainer(object):
+class MyContainer:
     pass
 
 

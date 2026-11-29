@@ -1,10 +1,10 @@
 import functools
-import tkinter as tk
-import tkinter.ttk as ttk
 import platform
+import tkinter as tk
 from abc import ABC, abstractmethod
 from collections import defaultdict
 from enum import Enum
+from tkinter import ttk
 
 
 class InplaceEditor(ABC):
@@ -18,23 +18,19 @@ class InplaceEditor(ABC):
 
     @property
     @abstractmethod
-    def widget(self) -> tk.Widget:
-        ...
+    def widget(self) -> tk.Widget: ...
 
     @property
     @abstractmethod
-    def value(self):
-        ...
+    def value(self): ...
 
     @abstractmethod
-    def edit(self, value) -> None:
-        ...
+    def edit(self, value) -> None: ...
 
 
 class _VariableBasedEditor(InplaceEditor):
     @abstractmethod
-    def _create_widget(self, master, **kw) -> tk.Widget:
-        ...
+    def _create_widget(self, master, **kw) -> tk.Widget: ...
 
     def __init__(self, master, **kw):
         self._var_blocked = False
@@ -48,7 +44,7 @@ class _VariableBasedEditor(InplaceEditor):
             kw["textvariable"] = self._variable
         self._widget = self._create_widget(master, **kw)
 
-        def on_var_write(var, index, mode):
+        def on_var_write(var, index, mode):  # pylint: disable=unused-argument
             if not self._var_blocked:
                 self._notify_change()
 
@@ -151,6 +147,7 @@ class EditableTreeview(ttk.Treeview):
         self._header_dragged = False
         self._last_column_clicked = "#0"
         self._update_callback_id = None
+        self.__event_info = None
 
         self.bind("<<TreeviewSelect>>", self.__check_focus)
         self.bind("<KeyRelease>", self.__check_focus)
@@ -171,9 +168,9 @@ class EditableTreeview(ttk.Treeview):
         else:
             self.bind("<MouseWheel>", self._schedule_update)
 
-    def _schedule_update(self, event=None):
+    def _schedule_update(self, _event=None):
         if self._update_callback_id is None:
-            self._update_callback_id = self.after_idle(self.__updateWnds)
+            self._update_callback_id = self.after_idle(self.__update_wnds)
 
     def __on_button1(self, event):
         r = self.identify_region(event.x, event.y)
@@ -189,7 +186,7 @@ class EditableTreeview(ttk.Treeview):
                 self.event_generate("<<TreeviewEditorsUnfocused>>")
         self._last_column_clicked = self.identify_column(event.x)
 
-    def __on_mouse_motion(self, event):
+    def __on_mouse_motion(self, _event):
         if self._header_clicked:
             self._header_dragged = True
 
@@ -199,7 +196,7 @@ class EditableTreeview(ttk.Treeview):
         self._header_clicked = False
         self._header_dragged = False
 
-    def __on_key_press(self, key, event):
+    def __on_key_press(self, key, _event):
         if key == "Home":
             self.selection_set("")
             self.focus(self.get_children()[0])
@@ -237,7 +234,7 @@ class EditableTreeview(ttk.Treeview):
         self._schedule_update()
         ttk.Treeview.xview_moveto(self, fraction)
 
-    def __check_focus(self, event):
+    def __check_focus(self, _event):
         """Checks if the focus has changed"""
         changed = False
         if not self._curfocus:
@@ -251,7 +248,7 @@ class EditableTreeview(ttk.Treeview):
                 # print('Focus changed to:', newfocus)
                 self._curfocus = newfocus
                 self.__focus(newfocus)
-            self.__updateWnds()
+            self.__update_wnds()
 
     def __focus(self, item):
         """Called when focus item has changed"""
@@ -270,7 +267,7 @@ class EditableTreeview(ttk.Treeview):
             bbox = (x, y, w, h)
         return bbox
 
-    def __updateWnds(self, event=None):
+    def __update_wnds(self, _event=None):
         if not self._curfocus:
             for col, editor in self._editors.items():
                 editor.widget.place_forget()
@@ -298,7 +295,7 @@ class EditableTreeview(ttk.Treeview):
 
     def __clear_inplace_widgets(self):
         """Remove all inplace edit widgets."""
-        for col, editor in self._editors.items():
+        for editor in self._editors.values():
             editor.widget.place_forget()
         self._editors_show.clear()
 
@@ -324,8 +321,7 @@ class EditableTreeview(ttk.Treeview):
     def __get_value(self, col, item):
         if col == "#0":
             return self.item(item, "text")
-        else:
-            return self.set(item, col)
+        return self.set(item, col)
 
     def __set_value(self, col, item, value):
         if col == "#0":
@@ -346,7 +342,7 @@ class EditableTreeview(ttk.Treeview):
     def _setup_editor(self, col, item, editor):
         editor.edit(self.__get_value(col, item))
 
-        def on_value_change(event):
+        def on_value_change(_event):
             self.__update_value(col, item)
 
         editor.widget.bind(InplaceEditor.event_value_changed, on_value_change)
@@ -379,9 +375,7 @@ class EditableTreeview(ttk.Treeview):
         self._editors[col] = current_editor
         self._setup_editor(col, item, current_editor)
 
-    def inplace_combobox(
-        self, col, item, values, readonly=True, update_values=False
-    ):
+    def inplace_combobox(self, col, item, values, readonly=True, update_values=False):
         current_editor = None
         if _EditorType.COMBOBOX not in self._editors_bag[col]:
             state = "readonly" if readonly else "normal"
@@ -394,12 +388,11 @@ class EditableTreeview(ttk.Treeview):
         if update_values:
             current_editor.widget.configure(values=values)
 
+    # pylint: disable=redefined-builtin
     def inplace_spinbox(self, col, item, min, max, step):
         current_editor = None
         if _EditorType.SPINBOX not in self._editors_bag[col]:
-            current_editor = _SpinboxEditor(
-                self, from_=min, to=max, increment=step
-            )
+            current_editor = _SpinboxEditor(self, from_=min, to=max, increment=step)
             self._editors_bag[col][_EditorType.SPINBOX] = current_editor
         else:
             current_editor = self._editors_bag[col][_EditorType.SPINBOX]

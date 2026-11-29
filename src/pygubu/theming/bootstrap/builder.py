@@ -1,29 +1,29 @@
-import sys
-import os
-import tkinter as tk
-import tkinter.ttk as ttk
-import math
-import timeit
+# pylint:disable=too-many-lines
 import logging
-
-from tkinter import font
+import math
+import os
+import sys
+import timeit
+import tkinter as tk
 from dataclasses import dataclass
+from tkinter import font, ttk
+
 from ..base import IThemeBuilder
 from ..color import ColorUtil
 from .assets import AssetCreator
 from .config import (
+    DANGER,
+    DARK,
     FIX_LINUX_FILE_DIALOG,
+    INFO,
+    LIGHT,
     PRIMARY,
     SECONDARY,
     SUCCESS,
-    INFO,
-    WARNING,
-    DANGER,
-    LIGHT,
-    DARK,
-    TTK_CLAM,
     TTK_ALT,
+    TTK_CLAM,
     TTK_DEFAULT,
+    WARNING,
 )
 
 logger = logging.getLogger(__name__)
@@ -66,16 +66,15 @@ class Colors:
     def get_foreground(self, color_label):
         if color_label == LIGHT:
             return self.dark
-        elif color_label == DARK:
+        if color_label == DARK:
             return self.light
-        else:
-            return self.selectfg
+        return self.selectfg
 
     def get_color(self, name):
         return getattr(self, name)
 
 
-class ThemeDefinition:
+class ThemeDefinition:  # pylint:disable=too-few-public-methods
     THEME_LIGHT = LIGHT
     THEME_DARK = DARK
 
@@ -89,7 +88,7 @@ _colect_styles = bool(os.getenv("PYGUBU_DESIGNER_RUNNING"))
 has_tk_version_9 = tk.TkVersion >= 9
 
 
-class BootstrapThemeBuilder(IThemeBuilder):
+class BootstrapThemeBuilder(IThemeBuilder):  # pylint:disable=too-many-public-methods
     generated_styles = set()
 
     def __init__(self, theme_def):
@@ -159,7 +158,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 0 } {
     $w.contents.icons.cHull.canvas configure -background $::tk::dialog::file::pbs_filedialog_bg
   }
 }
-"""
+"""  # noqa:E501
         script = script.replace("{color}", self._get_filedialog_bg_color())
         master.tk.eval(script)
 
@@ -192,10 +191,10 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                     # so add try here.
                     try:
                         widget.configure(**self.tk_widgets_options[wclass])
-                    except Exception as e:
-                        logger.debug(e)
+                    except Exception:  # pylint:disable=broad-exception-caught
+                        logger.exception()
             # print("  " * level, f"{wclass} {wstyle}")
-            for k, v in widget.children.items():
+            for v in widget.children.values():
                 self._walk_and_update_widget(v, style, level + 1)
 
     @property
@@ -217,17 +216,17 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                 A single integer or an iterable of integers
         """
         winsys = self.tk_master.tk.call("tk", "windowingsystem")
+        baseline = 1.33398982438864281
         if winsys == "aqua":
-            BASELINE = 1.000492368291482
-        else:
-            BASELINE = 1.33398982438864281
+            baseline = 1.000492368291482
         scaling = self.tk_master.tk.call("tk", "scaling")
-        factor = scaling / BASELINE
+        factor = scaling / baseline
 
-        if isinstance(size, int) or isinstance(size, float):
+        if isinstance(size, (int, float)):
             return math.ceil(size * factor)
-        elif isinstance(size, tuple) or isinstance(size, list):
+        if isinstance(size, (tuple, list)):
             return [math.ceil(x * factor) for x in size]
+        return size
 
     def build_tk_widget_settings(self):
         # widget.option_add('*Text*Font', 'TkDefaultFont')
@@ -271,9 +270,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         # buttons
         background = self.colors.primary
         foreground = self.colors.selectfg
-        activebackground = self.colorutil.update_hsv(
-            self.colors.primary, vd=-0.1
-        )
+        activebackground = self.colorutil.update_hsv(self.colors.primary, vd=-0.1)
         wo["Button"] = {
             "background": background,
             "foreground": foreground,
@@ -346,9 +343,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             "relief": tk.FLAT,
         }
         # Menubutton
-        activebackground = self.colorutil.update_hsv(
-            self.colors.primary, vd=-0.2
-        )
+        activebackground = self.colorutil.update_hsv(self.colors.primary, vd=-0.2)
         wo["Menubutton"] = {
             "background": self.colors.primary,
             "foreground": self.colors.selectfg,
@@ -393,7 +388,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         settings = {}
         self.create_default_style(settings)
 
-        colornames = [c for c in self.colors.names()]
+        colornames = [*self.colors.names()]
         colornames.insert(0, None)
         for name in colornames:
             # Frames
@@ -523,7 +518,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_frame_style(self, settings, colorname=None):
         """Create a style for the ttk.Frame widget."""
-        STYLE = "TFrame"
+        STYLE = "TFrame"  # pylint:disable=invalid-name
 
         if any([colorname is None, not colorname]):
             ttkstyle = STYLE
@@ -542,7 +537,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_labelframe_style(self, settings, colorname=None):
         """Create a style for the ttk.Labelframe widget."""
-        STYLE = "TLabelframe"
+        STYLE = "TLabelframe"  # pylint:disable=invalid-name
 
         background = self.colors.bg
 
@@ -587,7 +582,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             colorname (str):
                 The color label used to style the widget.
         """
-        STYLE = "TLabel"
+        STYLE = "TLabel"  # pylint:disable=invalid-name
 
         if any([colorname is None, colorname == ""]):
             ttkstyle = STYLE
@@ -607,7 +602,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_inverse_label_style(self, settings, colorname=None):
         """Create an inverted style for the ttk.Label."""
-        STYLE_INVERSE = "Inverse.TLabel"
+        STYLE_INVERSE = "Inverse.TLabel"  # pylint:disable=invalid-name
 
         if any([colorname is None, not colorname]):
             ttkstyle = STYLE_INVERSE
@@ -624,7 +619,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         self._register_style(ttkstyle)
 
     def create_button_style(self, settings, colorname=None):
-        STYLE = "TButton"
+        STYLE = "TButton"  # pylint:disable=invalid-name
 
         if any([colorname is None, colorname == ""]):
             ttkstyle = STYLE
@@ -642,12 +637,8 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
         )
-        pressed = self.colorutil.make_transparent(
-            0.80, background, self.colors.bg
-        )
-        hover = self.colorutil.make_transparent(
-            0.90, background, self.colors.bg
-        )
+        pressed = self.colorutil.make_transparent(0.80, background, self.colors.bg)
+        hover = self.colorutil.make_transparent(0.90, background, self.colors.bg)
 
         settings[ttkstyle] = {
             "configure": {
@@ -688,7 +679,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_toolbutton_style(self, settings, colorname=None):
         """Create a solid toolbutton style for the ttk.Checkbutton"""
-        STYLE = "Toolbutton"
+        STYLE = "Toolbutton"  # pylint:disable=invalid-name
 
         if any([colorname is None, colorname == ""]):
             ttkstyle = STYLE
@@ -766,7 +757,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_outline_button_style(self, settings, colorname=None):
         """Create an outline style for the ttk.Button widget."""
-        STYLE = "Outline.TButton"
+        STYLE = "Outline.TButton"  # pylint:disable=invalid-name
 
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
@@ -831,7 +822,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_outline_menubutton_style(self, settings, colorname=None):
         """Create an outline button style for the ttk.Menubutton widget"""
-        STYLE = "Outline.TMenubutton"
+        STYLE = "Outline.TMenubutton"  # pylint:disable=invalid-name
 
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
@@ -901,7 +892,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         """Create an outline toolbutton style for the ttk.Checkbutton
         and ttk.Radiobutton widgets.
         """
-        STYLE = "Outline.Toolbutton"
+        STYLE = "Outline.Toolbutton"  # pylint:disable=invalid-name
 
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
@@ -972,7 +963,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_link_button_style(self, settings, colorname=None):
         """Create a link button style for the ttk.Button widget."""
-        STYLE = "Link.TButton"
+        STYLE = "Link.TButton"  # pylint:disable=invalid-name
 
         pressed = self.colors.info
         hover = self.colors.info
@@ -1041,7 +1032,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_entry_style(self, settings, colorname=None):
         """Create a style for the ttk.Entry widget."""
-        STYLE = "TEntry"
+        STYLE = "TEntry"  # pylint:disable=invalid-name
 
         # general default colors
         if self.is_light_theme:
@@ -1098,7 +1089,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_menubutton_style(self, settings, colorname=None):
         """Create a solid style for the ttk.Menubutton widget."""
-        STYLE = "TMenubutton"
+        STYLE = "TMenubutton"  # pylint:disable=invalid-name
 
         foreground = self.colors.get_foreground(colorname)
 
@@ -1115,12 +1106,8 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
         )
-        pressed = self.colorutil.make_transparent(
-            0.80, background, self.colors.bg
-        )
-        hover = self.colorutil.make_transparent(
-            0.90, background, self.colors.bg
-        )
+        pressed = self.colorutil.make_transparent(0.80, background, self.colors.bg)
+        hover = self.colorutil.make_transparent(0.90, background, self.colors.bg)
 
         settings[ttkstyle] = {
             "configure": {
@@ -1167,7 +1154,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_combobox_style(self, settings, colorname=None):
         """Create a style for the ttk.Combobox widget."""
-        STYLE = "TCombobox"
+        STYLE = "TCombobox"  # pylint:disable=invalid-name
 
         if self.is_light_theme:
             disabled_fg = self.colors.border
@@ -1276,8 +1263,8 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_panedwindow_style(self, settings, colorname=None):
         """Create a standard style for the ttk.Panedwindow widget."""
-        H_STYLE = "Horizontal.TPanedwindow"
-        V_STYLE = "Vertical.TPanedwindow"
+        H_STYLE = "Horizontal.TPanedwindow"  # pylint:disable=invalid-name
+        V_STYLE = "Vertical.TPanedwindow"  # pylint:disable=invalid-name
 
         if self.is_light_theme:
             default_color = self.colors.border
@@ -1312,7 +1299,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_notebook_style(self, settings, colorname=None):
         """Create a standard style for the ttk.Notebook widget."""
-        STYLE = "TNotebook"
+        STYLE = "TNotebook"  # pylint:disable=invalid-name
 
         if self.is_light_theme:
             bordercolor = self.colors.border
@@ -1373,8 +1360,8 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_separator_style(self, settings, colorname=None):
         """Create a style for the ttk.Separator widget."""
-        HSTYLE = "Horizontal.TSeparator"
-        VSTYLE = "Vertical.TSeparator"
+        HSTYLE = "Horizontal.TSeparator"  # pylint:disable=invalid-name
+        VSTYLE = "Vertical.TSeparator"  # pylint:disable=invalid-name
 
         hsize = [20, 1]
         # vsize = [1, 40]
@@ -1418,8 +1405,8 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_progressbar_style(self, settings, colorname=None):
         """Create a solid ttk style for the ttk.Progressbar widget."""
-        H_STYLE = "Horizontal.TProgressbar"
-        V_STYLE = "Vertical.TProgressbar"
+        H_STYLE = "Horizontal.TProgressbar"  # pylint:disable=invalid-name
+        V_STYLE = "Vertical.TProgressbar"  # pylint:disable=invalid-name
 
         thickness = self.scale_size(10)
 
@@ -1431,9 +1418,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                 troughcolor = self.colors.light
                 bordercolor = troughcolor
         else:
-            troughcolor = self.colorutil.update_hsv(
-                self.colors.selectbg, vd=-0.2
-            )
+            troughcolor = self.colorutil.update_hsv(self.colors.selectbg, vd=-0.2)
             bordercolor = troughcolor
 
         if any([colorname is None, not colorname]):
@@ -1478,9 +1463,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                     htrough_element,
                     {
                         "sticky": "nswe",
-                        "children": [
-                            (hpbar_element, {"side": "left", "sticky": "ns"})
-                        ],
+                        "children": [(hpbar_element, {"side": "left", "sticky": "ns"})],
                     },
                 )
             ],
@@ -1536,7 +1519,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_scale_style(self, settings, colorname=None):
         """Create a style for the ttk.Scale widget."""
-        STYLE = "TScale"
+        STYLE = "TScale"  # pylint:disable=invalid-name
 
         if any([colorname is None, not colorname]):
             h_ttkstyle = f"Horizontal.{STYLE}"
@@ -1625,7 +1608,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_scrollbar_style(self, settings, colorname=None):
         """Create a standard style for the ttk.Scrollbar widget."""
-        STYLE = "TScrollbar"
+        STYLE = "TScrollbar"  # pylint:disable=invalid-name
 
         if any([colorname is None, not colorname]):
             h_ttkstyle = f"Horizontal.{STYLE}"
@@ -1647,16 +1630,12 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             else:
                 troughcolor = self.colors.light
         else:
-            troughcolor = self.colorutil.update_hsv(
-                self.colors.selectbg, vd=-0.2
-            )
+            troughcolor = self.colorutil.update_hsv(self.colors.selectbg, vd=-0.2)
 
         pressed = self.colorutil.update_hsv(background, vd=-0.05)
         active = self.colorutil.update_hsv(background, vd=0.05)
 
-        scroll_images = self.assets.create_scrollbar_assets(
-            background, pressed, active
-        )
+        scroll_images = self.assets.create_scrollbar_assets(background, pressed, active)
 
         # horizontal scrollbar
         settings[f"{h_ttkstyle}PBS.thumb"] = {
@@ -1674,7 +1653,6 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                 "darkcolor": troughcolor,
                 "bordercolor": troughcolor,
                 "lightcolor": troughcolor,
-                "arrowcolor": background,
                 "arrowsize": self.scale_size(11),
                 "background": troughcolor,
                 "relief": tk.FLAT,
@@ -1724,7 +1702,6 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                 "darkcolor": troughcolor,
                 "bordercolor": troughcolor,
                 "lightcolor": troughcolor,
-                "arrowcolor": background,
                 "arrowsize": self.scale_size(11),
                 "background": troughcolor,
                 "relief": tk.FLAT,
@@ -1763,7 +1740,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_spinbox_style(self, settings, colorname=None):
         """Create a style for the ttk.Spinbox widget."""
-        STYLE = "TSpinbox"
+        STYLE = "TSpinbox"  # pylint:disable=invalid-name
 
         if self.is_light_theme:
             disabled_fg = self.colors.border
@@ -1885,20 +1862,16 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_treeview_style(self, settings, colorname=None):
         """Create a style for the ttk.Treeview widget."""
-        STYLE = "Treeview"
+        STYLE = "Treeview"  # pylint:disable=invalid-name
 
         f = font.nametofont("TkDefaultFont")
         rowheight = f.metrics()["linespace"]
 
         if self.is_light_theme:
-            disabled_fg = self.colorutil.update_hsv(
-                self.colors.inputbg, vd=-0.2
-            )
+            disabled_fg = self.colorutil.update_hsv(self.colors.inputbg, vd=-0.2)
             bordercolor = self.colors.border
         else:
-            disabled_fg = self.colorutil.update_hsv(
-                self.colors.inputbg, vd=-0.3
-            )
+            disabled_fg = self.colorutil.update_hsv(self.colors.inputbg, vd=-0.3)
             bordercolor = self.colors.selectbg
 
         if any([colorname is None, not colorname]):
@@ -2001,7 +1974,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
     def create_radiobutton_style(self, settings, colorname=None):
         """Create a style for the ttk.Radiobutton widget."""
 
-        STYLE = "TRadiobutton"
+        STYLE = "TRadiobutton"  # pylint:disable=invalid-name
 
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
@@ -2068,7 +2041,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_checkbutton_style(self, settings, colorname=None):
         """Create a standard style for the ttk.Checkbutton widget."""
-        STYLE = "TCheckbutton"
+        STYLE = "TCheckbutton"  # pylint:disable=invalid-name
 
         disabled_fg = self.colorutil.make_transparent(
             0.3, self.colors.fg, self.colors.bg
@@ -2139,7 +2112,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
 
     def create_sizegrip_style(self, settings, colorname=None):
         """Create a style for the ttk.Sizegrip widget."""
-        STYLE = "TSizegrip"
+        STYLE = "TSizegrip"  # pylint:disable=invalid-name
 
         if any([colorname is None, not colorname]):
             ttkstyle = STYLE
@@ -2176,8 +2149,8 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             colorname (str):
                 The primary widget color label.
         """
-        HSTYLE = "Striped.Horizontal.TProgressbar"
-        VSTYLE = "Striped.Vertical.TProgressbar"
+        HSTYLE = "Striped.Horizontal.TProgressbar"  # pylint:disable=invalid-name
+        VSTYLE = "Striped.Vertical.TProgressbar"  # pylint:disable=invalid-name
 
         thickness = self.scale_size(12)
 
@@ -2196,15 +2169,11 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                 troughcolor = self.colors.light
                 bordercolor = troughcolor
         else:
-            troughcolor = self.colorutil.update_hsv(
-                self.colors.selectbg, vd=-0.2
-            )
+            troughcolor = self.colorutil.update_hsv(self.colors.selectbg, vd=-0.2)
             bordercolor = troughcolor
 
         # ( horizontal, vertical )
-        images = self.assets.create_striped_progressbar_assets(
-            thickness, colorname
-        )
+        images = self.assets.create_striped_progressbar_assets(thickness, colorname)
 
         # horizontal progressbar
         h_element = h_ttkstyle.replace(".TP", ".P")
@@ -2287,7 +2256,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
                 The color label used to style the widget.
         """
 
-        STYLE = "Square.Toggle"
+        STYLE = "Square.Toggle"  # pylint:disable=invalid-name
 
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
@@ -2368,7 +2337,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             colorname (str):
                 The color label used to style the widget.
         """
-        STYLE = "Round.Toggle"
+        STYLE = "Round.Toggle"  # pylint:disable=invalid-name
 
         disabled_fg = self.colorutil.make_transparent(
             0.30, self.colors.fg, self.colors.bg
@@ -2453,7 +2422,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             colorname (str):
                 The color label used to style the widget.
         """
-        STYLE = "TScrollbar"
+        STYLE = "TScrollbar"  # pylint:disable=invalid-name
 
         if any([colorname is None, colorname == ""]):
             h_ttkstyle = f"Round.Horizontal.{STYLE}"
@@ -2475,9 +2444,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             else:
                 troughcolor = self.colors.light
         else:
-            troughcolor = self.colorutil.update_hsv(
-                self.colors.selectbg, vd=-0.2
-            )
+            troughcolor = self.colorutil.update_hsv(self.colors.selectbg, vd=-0.2)
 
         pressed = self.colorutil.update_hsv(background, vd=-0.05)
         active = self.colorutil.update_hsv(background, vd=0.05)
@@ -2599,21 +2566,17 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
             colorname (str):
                 The color label used to style the widget.
         """
-        STYLE = "Table.Treeview"
+        STYLE = "Table.Treeview"  # pylint:disable=invalid-name
 
         f = font.nametofont("TkDefaultFont")
         rowheight = f.metrics()["linespace"]
 
         if self.is_light_theme:
-            disabled_fg = self.colorutil.update_hsv(
-                self.colors.inputbg, vd=-0.2
-            )
+            disabled_fg = self.colorutil.update_hsv(self.colors.inputbg, vd=-0.2)
             bordercolor = self.colors.border
             hover = self.colorutil.update_hsv(self.colors.light, vd=-0.1)
         else:
-            disabled_fg = self.colorutil.update_hsv(
-                self.colors.inputbg, vd=-0.3
-            )
+            disabled_fg = self.colorutil.update_hsv(self.colors.inputbg, vd=-0.3)
             bordercolor = self.colors.selectbg
             hover = self.colorutil.update_hsv(self.colors.dark, vd=0.1)
 
@@ -2712,9 +2675,9 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         widget. This is a custom widget style that uses components of
         the progressbar and label.
         """
-        HSTYLE = "Horizontal.TFloodgauge"
-        VSTYLE = "Vertical.TFloodgauge"
-        FLOOD_FONT = "-size 14"
+        HSTYLE = "Horizontal.TFloodgauge"  # pylint:disable=invalid-name
+        VSTYLE = "Vertical.TFloodgauge"  # pylint:disable=invalid-name
+        FLOOD_FONT = "-size 14"  # pylint:disable=invalid-name
 
         if any([colorname is None, colorname == ""]):
             h_ttkstyle = HSTYLE
@@ -2751,44 +2714,40 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         h_layout = None
         v_layout = None
         if tk.TkVersion >= 9:
-            h_layout, v_layout = self.floodgauge_layout_tk9(
-                h_element, v_element
-            )
+            h_layout, v_layout = self.floodgauge_layout_tk9(h_element, v_element)
         else:
-            h_layout, v_layout = self.floodgauge_layout_tk8(
-                h_element, v_element
-            )
+            h_layout, v_layout = self.floodgauge_layout_tk8(h_element, v_element)
 
         settings[h_ttkstyle] = {
-            "configure": dict(
-                thickness=50,
-                borderwidth=1,
-                bordercolor=background,
-                lightcolor=background,
-                pbarrelief=tk.FLAT,
-                troughcolor=troughcolor,
-                background=background,
-                foreground=foreground,
-                justify=tk.CENTER,
-                anchor=tk.CENTER,
-                font=FLOOD_FONT,
-            ),
+            "configure": {
+                "thickness": 50,
+                "borderwidth": 1,
+                "bordercolor": background,
+                "lightcolor": background,
+                "pbarrelief": tk.FLAT,
+                "troughcolor": troughcolor,
+                "background": background,
+                "foreground": foreground,
+                "justify": tk.CENTER,
+                "anchor": tk.CENTER,
+                "font": FLOOD_FONT,
+            },
             "layout": h_layout,
         }
         settings[v_ttkstyle] = {
-            "configure": dict(
-                thickness=50,
-                borderwidth=1,
-                bordercolor=background,
-                lightcolor=background,
-                pbarrelief=tk.FLAT,
-                troughcolor=troughcolor,
-                background=background,
-                foreground=foreground,
-                justify=tk.CENTER,
-                anchor=tk.CENTER,
-                font=FLOOD_FONT,
-            ),
+            "configure": {
+                "thickness": 50,
+                "borderwidth": 1,
+                "bordercolor": background,
+                "lightcolor": background,
+                "pbarrelief": tk.FLAT,
+                "troughcolor": troughcolor,
+                "background": background,
+                "foreground": foreground,
+                "justify": tk.CENTER,
+                "anchor": tk.CENTER,
+                "font": FLOOD_FONT,
+            },
             "layout": v_layout,
         }
 
@@ -2835,7 +2794,7 @@ if { [info exists ::tk::dialog::file::pbs_hack ] == 1 } {
         return h_layout, v_layout
 
     def floodgauge_layout_tk8(self, h_element: str, v_element: str) -> tuple:
-        TKCLASS_NAME = "Floodgauge"
+        TKCLASS_NAME = "Floodgauge"  # pylint:disable=invalid-name
         h_layout = [
             (
                 f"{h_element}PBS.trough",
