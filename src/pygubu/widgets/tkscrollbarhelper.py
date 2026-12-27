@@ -30,6 +30,7 @@ class ScrollbarHelperBase:
         super().__init__(master, **kw)
         self.vsb = None
         self.hsb = None
+        self._height_without_hsb = None
         self.cwidget = None
         self.container = c = self._framecls(self)  # pylint:disable=not-callable
         c.grid(row=0, column=0, sticky="nsew")
@@ -71,15 +72,25 @@ class ScrollbarHelperBase:
         if self.scrolltype in (self.BOTH, self.HORIZONTAL):
             if hasattr(cwidget, "xview"):
                 self.hsb.configure(command=cwidget.xview)
-                cwidget.configure(
-                    xscrollcommand=lambda first, last: _autoscroll(
-                        self.hsb, first, last
-                    )
-                )
+                cwidget.configure(xscrollcommand=self._xscroll)
             else:
                 msg = "widget % has no attribute 'xview'"
                 logger.info(msg, str(cwidget))
         self._configure_mousewheel()
+
+    def _xscroll(self, first, last):
+        if isinstance(self.cwidget, tk.Text):
+            # Text reports only the width of visible lines. Showing the bar
+            # can hide the widest line, so don't immediately remove it again.
+            if not self.hsb.winfo_manager():
+                self._height_without_hsb = self.cwidget.winfo_height()
+            elif self._height_without_hsb is not None:
+                height = self._height_without_hsb
+                self._height_without_hsb = None
+                if self.cwidget.winfo_height() < height:
+                    self.hsb.set(first, last)
+                    return
+        _autoscroll(self.hsb, first, last)
 
     def configure(self, cnf=None, **kw):
         # pylint:disable=no-member

@@ -1,3 +1,4 @@
+import tkinter as tk
 import unittest
 
 import pygubu
@@ -117,6 +118,57 @@ class TestTkScrollbarHelper(unittest.TestCase):
         value = str(tclobj)
         self.assertEqual(expected_value, value)
         self.widget.destroy()
+
+
+class TestTextScrollbarResize(unittest.TestCase):
+    def setUp(self):
+        support.root_deiconify()
+        self.addCleanup(support.root_withdraw)
+
+    def test_ttk_partial_wide_line(self):
+        self.check_partial_wide_line(pygubu.widgets.scrollbarhelper.ScrollbarHelper)
+
+    def test_tk_partial_wide_line(self):
+        self.check_partial_wide_line(pygubu.widgets.tkscrollbarhelper.TkScrollbarHelper)
+
+    def check_partial_wide_line(self, cls):
+        helper = cls(support.get_tk_root(), scrolltype="both")
+        self.addCleanup(helper.destroy)
+        text = tk.Text(helper.container, width=20, height=4, wrap="none")
+        helper.add_child(text)
+        text.insert("1.0", "a\n" * 4 + "b" * 80 + "\nc\nd")
+        height = text.winfo_reqheight()
+
+        # Bound the number of resizes so a regression cannot hang Tk.
+        sizes = []
+
+        def on_resize(event):
+            sizes.append(event.height)
+            if len(sizes) >= 10:
+                text.configure(xscrollcommand="")
+
+        text.bind("<Configure>", on_resize)
+        helper.place(width=text.winfo_reqwidth(), height=height)
+        helper.update()
+        self.assertFalse(helper.hsb.winfo_ismapped())
+
+        # One pixel of the long line appears, then the bar covers it.
+        sizes.clear()
+        helper.place_configure(height=height + 1)
+        helper.update()
+        self.assertLess(len(sizes), 10)
+        self.assertTrue(helper.hsb.winfo_ismapped())
+        self.assertEqual(helper.hsb.get(), (0.0, 1.0))
+
+        helper.place_configure(height=height)
+        helper.update()
+        self.assertFalse(helper.hsb.winfo_ismapped())
+        text.yview_scroll(2, "units")
+        helper.update()
+        self.assertLess(helper.hsb.get()[1], 1)
+        text.delete("5.0", "5.end")
+        helper.update()
+        self.assertFalse(helper.hsb.winfo_ismapped())
 
 
 if __name__ == "__main__":
