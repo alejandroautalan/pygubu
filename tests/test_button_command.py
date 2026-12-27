@@ -4,6 +4,25 @@ import pygubu
 import support
 
 
+class TestCreateWidgets(unittest.TestCase):
+    def test_connect_before_get_object(self):
+        master = support.get_tk_root()
+        builder = pygubu.Builder()
+        builder.add_from_file("test_button_command.ui")
+        builder.create_widgets(master)
+        clicked = []
+        builder.connect_callbacks(
+            {"button1_clicked": lambda: None, "on_button_clicked": clicked.append}
+        )
+
+        builder.create_widgets(master)
+        window = builder.get_object("mainwindow")
+        self.addCleanup(window.destroy)
+        self.assertIs(window.master, master)
+        builder.get_object("button2").invoke()
+        self.assertEqual(clicked, ["button2"])
+
+
 class TestButtonCommand(unittest.TestCase):
     def setUp(self):
         support.root_deiconify()
