@@ -200,6 +200,17 @@ class Builder:  # pylint: disable=too-many-public-methods
         """Load ui definition from xml.etree.Element node."""
         self.uidefinition.add_xmlnode(element)
 
+    def create_widgets(self, master=None):
+        """Create all top-level widgets and their children before connecting callbacks."""
+        for wmeta in self.uidefinition.widgets():
+            if wmeta.identifier not in self.objects:
+                self._create_widget(wmeta, master)
+
+    def _create_widget(self, wmeta, master, extra_init_args=None):
+        root = BuilderObject(self, WidgetMeta("root", "root"))
+        root.widget = master
+        return self._realize(root, wmeta, extra_init_args).widget
+
     def get_object(self, name, master=None, extra_init_args: dict = None):
         """Find and create the widget named name.
         Use master as parent. If widget was already created, return
@@ -210,11 +221,7 @@ class Builder:  # pylint: disable=too-many-public-methods
         else:
             wmeta = self.uidefinition.get_widget(name)
             if wmeta is not None:
-                rmeta = WidgetMeta("root", "root")
-                root = BuilderObject(self, rmeta)
-                root.widget = master
-                bobject = self._realize(root, wmeta, extra_init_args)
-                widget = bobject.widget
+                widget = self._create_widget(wmeta, master, extra_init_args)
         if widget is None:
             msg = f'Widget "{name}" not defined.'
             raise RuntimeError(msg)
